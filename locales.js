@@ -2,6 +2,7 @@
 
 const baseMessages = {
   "en": {
+    "feedback": "Report issue / suggestion / wish",
     "name": "English",
     "title": "Watermark Shield",
     "pastTitle": "Version history",
@@ -79,6 +80,7 @@ const baseMessages = {
     "removePhoto": "Remove photo"
   },
   "zh-TW": {
+    "feedback": "回報問題／建議／敲碗",
     "name": "繁體中文",
     "title": "證件浮水印",
     "pastTitle": "歷史版本",
@@ -156,6 +158,7 @@ const baseMessages = {
     "removePhoto": "移除這張照片"
   },
   "zh-CN": {
+    "feedback": "反馈问题／建议／许愿",
     "name": "简体中文",
     "title": "证件水印",
     "pastTitle": "历史版本",
@@ -233,6 +236,7 @@ const baseMessages = {
     "removePhoto": "移除此照片"
   },
   "ja": {
+    "feedback": "不具合報告・ご提案・リクエスト",
     "name": "日本語",
     "title": "透かしシールド",
     "pastTitle": "バージョン履歴",
@@ -310,6 +314,7 @@ const baseMessages = {
     "removePhoto": "写真を削除"
   },
   "ko": {
+    "feedback": "문제 신고 / 제안 / 새 앱 요청",
     "name": "한국어",
     "title": "워터마크 방패",
     "pastTitle": "버전 기록",
@@ -387,6 +392,7 @@ const baseMessages = {
     "removePhoto": "사진 제거"
   },
   "es": {
+    "feedback": "Reportar problema / sugerencia / idea",
     "name": "Español",
     "title": "Escudo de marca de agua",
     "pastTitle": "Historial de versiones",
@@ -464,6 +470,7 @@ const baseMessages = {
     "removePhoto": "Quitar foto"
   },
   "pt": {
+    "feedback": "Relatar problema / sugestão / ideia",
     "name": "Português",
     "title": "Escudo de marca d’água",
     "pastTitle": "Histórico de versões",
@@ -541,6 +548,7 @@ const baseMessages = {
     "removePhoto": "Remover foto"
   },
   "fr": {
+    "feedback": "Signaler un bug / suggestion / idée",
     "name": "Français",
     "title": "Bouclier filigrane",
     "pastTitle": "Historique des versions",
@@ -618,6 +626,7 @@ const baseMessages = {
     "removePhoto": "Retirer la photo"
   },
   "de": {
+    "feedback": "Problem melden / Vorschlag / Wunsch",
     "name": "Deutsch",
     "title": "Wasserzeichen-Schutz",
     "pastTitle": "Versionsverlauf",
@@ -695,6 +704,7 @@ const baseMessages = {
     "removePhoto": "Foto entfernen"
   },
   "it": {
+    "feedback": "Segnala problema / suggerimento / idea",
     "name": "Italiano",
     "title": "Scudo filigrana",
     "pastTitle": "Cronologia versioni",
@@ -772,6 +782,7 @@ const baseMessages = {
     "removePhoto": "Rimuovi foto"
   },
   "ru": {
+    "feedback": "Сообщить о проблеме / идея / пожелание",
     "name": "Русский",
     "title": "Щит водяных знаков",
     "pastTitle": "История версий",
@@ -849,6 +860,7 @@ const baseMessages = {
     "removePhoto": "Удалить фото"
   },
   "tr": {
+    "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
     "name": "Türkçe",
     "title": "Filigran Kalkanı",
     "pastTitle": "Sürüm geçmişi",
@@ -926,6 +938,7 @@ const baseMessages = {
     "removePhoto": "Fotoğrafı kaldır"
   },
   "ar": {
+    "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
     "name": "العربية",
     "title": "درع العلامة المائية",
     "pastTitle": "سجل الإصدارات",
@@ -1003,6 +1016,7 @@ const baseMessages = {
     "removePhoto": "إزالة الصورة"
   },
   "hi": {
+    "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
     "name": "हिन्दी",
     "title": "वॉटरमार्क शील्ड",
     "pastTitle": "संस्करण इतिहास",
@@ -1080,6 +1094,7 @@ const baseMessages = {
     "removePhoto": "फ़ोटो हटाएँ"
   },
   "bn": {
+    "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
     "name": "বাংলা",
     "title": "ওয়াটারমার্ক শিল্ড",
     "pastTitle": "সংস্করণের ইতিহাস",
@@ -1157,6 +1172,7 @@ const baseMessages = {
     "removePhoto": "ছবি সরান"
   },
   "id": {
+    "feedback": "Laporkan masalah / saran / ide aplikasi",
     "name": "Bahasa Indonesia",
     "title": "Perisai Tanda Air",
     "pastTitle": "Riwayat versi",
@@ -1234,6 +1250,7 @@ const baseMessages = {
     "removePhoto": "Hapus foto"
   },
   "vi": {
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
     "name": "Tiếng Việt",
     "title": "Khiên đóng dấu ảnh",
     "pastTitle": "Lịch sử phiên bản",
@@ -1311,6 +1328,7 @@ const baseMessages = {
     "removePhoto": "Xóa ảnh"
   },
   "th": {
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
     "name": "ไทย",
     "title": "โล่ลายน้ำ",
     "pastTitle": "ประวัติเวอร์ชัน",
