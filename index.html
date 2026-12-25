@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Watermark Shield — 100% offline ID photo and document anti-theft watermark tool. Files never leave your device.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Watermark Shield">
+  <meta property="og:description" content="Add tiled anti-theft watermarks to IDs, passports, and contracts 100% offline in your browser. Zero uploads, EXIF stripped.">
+  <title>Watermark Shield</title>
+  <!-- web:head -->
+  <link rel="canonical" href="https://peterkuo.github.io/watermark-shield/">
+  <meta property="og:url" content="https://peterkuo.github.io/watermark-shield/">
+  <meta property="og:image" content="https://peterkuo.github.io/watermark-shield/icons/app-512.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./zip.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorBanner">Something went wrong.</span>
+    <span class="error-actions">
+      <button id="reloadBtn" type="button" data-text="reload">Reload</button>
+      <button id="resetSettingsReload" type="button" data-text="resetAndReload">Reset settings</button>
+    </span>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="title">Watermark Shield</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001</small> <small class="beta-tag">· Beta</small> <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="privacy-pill" role="note">
+      <svg class="shield-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.5l7.5 3v6c0 4.8-3.2 8.9-7.5 10.5-4.3-1.6-7.5-5.7-7.5-10.5v-6L12 2.5z"/>
+        <path d="M9 12.2l2 2 4-4.2"/>
+      </svg>
+      <span data-text="privacyBadge">100% offline · Files never leave your device</span>
+    </div>
+
+    <div class="workspace">
+      <section class="stage-col" aria-label="Preview">
+        <div id="dropZone" class="canvas-stage">
+          <div id="previewMeta" class="preview-meta">
+            <span id="sampleBadge" class="sample-badge" data-text="sampleTag" hidden>Sample</span>
+            <span id="dimBadge" class="dim-badge" dir="ltr"></span>
+          </div>
+          <canvas id="previewCanvas" aria-label="Watermarked preview"></canvas>
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <strong data-text="dropTitle">Drop photos or choose files</strong>
+          </div>
+        </div>
+
+        <div class="import-bar">
+          <input id="fileInput" type="file" accept="image/*" multiple hidden>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+          <button id="addPhotosBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-text="addPhotos">Add photos</span>
+          </button>
+          <button id="takePhotoBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span data-text="takePhoto">Take photo</span>
+          </button>
+          <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample ID</button>
+        </div>
+        <p class="drop-hint" data-text="dropSub">ID, passport, or contract · Single or batch · EXIF stripped</p>
+
+        <div id="queueSection" class="queue-section" hidden>
+          <div class="queue-header">
+            <span class="queue-title"><span data-text="queueLabel">Photos</span> (<span id="queueCount">0</span>)</span>
+            <button id="clearAllBtn" type="button" class="link-btn" data-text="clearAll">Clear all</button>
+          </div>
+          <div id="queueStrip" class="queue-strip" role="list"></div>
+        </div>
+      </section>
+
+      <section class="panel-col" aria-label="Watermark settings">
+        <div class="card">
+          <div class="field">
+            <div class="field-row">
+              <label for="wmText" data-text="textLabel">Watermark text</label>
+              <button id="addDateBtn" type="button" class="chip-mini" data-text="addDate">+ Date</button>
+            </div>
+            <textarea id="wmText" rows="2" maxlength="160" data-placeholder="textPlaceholder" placeholder="e.g. For lease agreement only"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-text="presetsLabel">Quick presets</span>
+            <div class="preset-list">
+              <button type="button" class="preset-chip" data-preset="presetLease" data-text="presetLease">For lease agreement only. Invalid for other uses.</button>
+              <button type="button" class="preset-chip" data-preset="presetCard" data-text="presetCard">For credit card application only</button>
+              <button type="button" class="preset-chip" data-preset="presetJob" data-text="presetJob">For job onboarding only</button>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmSize" data-text="sizeLabel">Size</label>
+                <output id="wmSizeOut" for="wmSize" dir="ltr">42</output>
+              </div>
+              <input id="wmSize" type="range" min="18" max="90" step="1" value="42">
+            </div>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmDensity" data-text="densityLabel">Density</label>
+                <output id="wmDensityOut" for="wmDensity" dir="ltr">3</output>
+              </div>
+              <input id="wmDensity" type="range" min="1" max="5" step="1" value="3">
+            </div>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmAngle" data-text="angleLabel">Angle</label>
+                <output id="wmAngleOut" for="wmAngle" dir="ltr">-30°</output>
+              </div>
+              <input id="wmAngle" type="range" min="-60" max="60" step="5" value="-30">
+            </div>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmOpacity" data-text="opacityLabel">Opacity</label>
+                <output id="wmOpacityOut" for="wmOpacity" dir="ltr">34%</output>
+              </div>
+              <input id="wmOpacity" type="range" min="10" max="85" step="2" value="34">
+            </div>
+          </div>
+
+          <div class="field color-format-row">
+            <div class="color-group">
+              <span class="field-label" data-text="colorLabel">Color</span>
+              <div class="swatches" role="radiogroup" aria-label="Color">
+                <button type="button" class="swatch" data-color="#1f2933" style="--sw:#1f2933" aria-label="#1f2933" aria-checked="true" role="radio"></button>
+                <button type="button" class="swatch" data-color="#b91c1c" style="--sw:#b91c1c" aria-label="#b91c1c" aria-checked="false" role="radio"></button>
+                <button type="button" class="swatch" data-color="#1d4ed8" style="--sw:#1d4ed8" aria-label="#1d4ed8" aria-checked="false" role="radio"></button>
+                <button type="button" class="swatch" data-color="#1e4d40" style="--sw:#1e4d40" aria-label="#1e4d40" aria-checked="false" role="radio"></button>
+                <button type="button" class="swatch swatch-light" data-color="#ffffff" style="--sw:#ffffff" aria-label="#ffffff" aria-checked="false" role="radio"></button>
+                <input id="customColor" type="color" value="#1f2933" aria-label="Custom color">
+              </div>
+            </div>
+
+            <div class="format-group">
+              <span class="field-label" data-text="formatLabel">Format</span>
+              <div class="segmented" role="radiogroup" aria-label="Format">
+                <button type="button" class="seg-btn" data-format="png" aria-checked="true" role="radio">PNG</button>
+                <button type="button" class="seg-btn" data-format="jpg" aria-checked="false" role="radio">JPG</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="export-area">
+            <button id="downloadBtn" type="button" class="btn-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="downloadBtnLabel" data-text="downloadOne">Download image</span>
+            </button>
+            <div class="export-secondary">
+              <button id="downloadCurrentBtn" type="button" class="link-btn" data-text="downloadCurrent" hidden>Save this one</button>
+              <button id="resetStyleBtn" type="button" class="link-btn" data-text="resetStyle">Reset style</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="undoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="share-box">
+      <button id="shareApp" type="button" class="btn-secondary share-btn" data-text="shareApp">Share this tool</button>
+      <p class="muted" data-text="shareNote">Shares the tool link only — never your photos or watermark text.</p>
+    </div>
+
+    <div class="help-copy">
+      <p data-text="helpPrivacy"></p>
+      <p data-text="helpHow"></p>
+      <p data-text="helpShortcuts"></p>
+    </div>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="watermark-shield.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <p class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+      </p>
+      <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+    </footer>
+  </dialog>
+</body>
+</html>
