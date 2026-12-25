@@ -30,10 +30,11 @@
 
 ## 預覽編號與 GitHub／Pages／清單狀態
 - **版本號**：`v001`（畫面顯示 `v001 · Beta`）
-- **GitHub 儲存庫**：`https://github.com/peterkuo/watermark-shield`（公開，`main`）
-- **GitHub Pages**：`https://peterkuo.github.io/watermark-shield/`（`main` 根目錄）
-- **Local 清單（`webApps.html`）**：待發布後以 `catalog.mjs --add` / `--refresh` 登記核對。
-- **GitHub 公開清單（`webApps`）**：待正式站上線確認後同步登記。
+- **GitHub 儲存庫**：`https://github.com/peterkuo/watermark-shield`（公開，`main`，首版程式提交 `2e45044`）
+- **GitHub Pages**：`https://peterkuo.github.io/watermark-shield/`（`main` 根目錄；部署 ID `8835706983`，`state: success`，直接對 GitHub Pages IP `185.199.108.153` 查核首頁／`version.js`／`offline.html`／`history/index.json` 皆 HTTP 200；本機 DNS 解析回 `202.39.62.156` 逾時屬環境網路路由現象，建議以手機或一般瀏覽器另行核對）
+- **CI Workflow 備註**：目前本機 `gh` token 權限為 `gist, read:org, repo`（不含 `workflow`），因此首次推送時未納入範本 `.github/workflows/verify.yml`；靜態與無頭 Chrome CDP 驗證已於本機全數通過，日後若欲啟用 Actions 可執行 `gh auth refresh -s workflow` 後補回。
+- **Local 清單（`webApps.html`）**：`@catalog` 鎖（ID `930`）於本次執行期間長期被其他既有程序（`node 40676`）持有，依規定未強行刪鎖或覆寫；待該鎖釋放後執行 `node tools/catalog.mjs --add watermark-shield 證件浮水印` 與 `--refresh`。
+- **GitHub 公開清單（`webApps`）**：已同步登記為第 68 款工具（`app67` / `summary67`，標記 `data-beta`、`writingTools` 分類，並建立中英介紹頁與卡片），提交 `8a3c215`、發布 `v129`（`12fcfa1`），`webApps` 36/36 測試全過（R044 Sitemap 核對視 `github.io` 連線環境狀態另行確認）。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
