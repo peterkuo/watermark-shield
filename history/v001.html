@@ -1,0 +1,3447 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f4f2ec">
+  <meta name="description" content="Watermark Shield — 100% offline ID photo and document anti-theft watermark tool. Files never leave your device.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Watermark Shield">
+  <meta property="og:description" content="Add tiled anti-theft watermarks to IDs, passports, and contracts 100% offline in your browser. Zero uploads, EXIF stripped.">
+  <title>Watermark Shield</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f4f2ec;
+  --surface: #fffef9;
+  --surface-alt: #e8e5dc;
+  --ink: #222a27;
+  --ink-soft: #4c5752;
+  --accent: #224a42;
+  --accent-hover: #183731;
+  --accent-soft: #dfeae6;
+  --line: #d4d1c7;
+  --danger: #8c2d24;
+  --radius: 14px;
+  --tap-min: 44px;
+  --top-gap: 40px;
+  font: 100%/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 3svh, 40px); }
+}
+@media (max-width: 720px) {
+  :root { --top-gap: clamp(40px, 6svh, 72px); }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px; }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.error-banner {
+  width: min(100%, 72rem);
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fcebe9;
+  border: 1px solid #e2b4af;
+  color: var(--danger);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.error-banner[hidden] { display: none; }
+.error-actions { display: flex; gap: 8px; }
+.error-actions button { min-height: 38px; padding: 6px 12px; background: var(--surface); border: 1px solid #d4a39d; color: var(--danger); }
+
+.shell {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 10px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+#appTitle {
+  font-size: clamp(1.12rem, 2.2vw, 1.35rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  white-space: nowrap;
+  font-size: 0.84rem;
+  color: var(--ink-soft);
+  user-select: text;
+}
+.meta-line small { font-size: inherit; }
+.beta-tag { font-weight: 600; color: var(--accent); }
+.author-tag { opacity: 0.88; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-alt);
+  color: var(--ink);
+  padding: 8px 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, transform 90ms ease;
+}
+
+button:active:not(:disabled) { transform: scale(0.985); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+select { font-size: 0.96rem; }
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+#help {
+  font-weight: 700;
+  width: var(--tap-min);
+  padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.privacy-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid #c3d7cf;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.shield-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.95fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.canvas-stage {
+  position: relative;
+  width: 100%;
+  min-height: 240px;
+  background: var(--surface-alt);
+  border: 1.5px dashed #bcb8ab;
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  overflow: hidden;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+.canvas-stage.drag-over {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+#previewCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: calc(64vh - 48px);
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 6px 20px rgba(34, 42, 39, 0.12);
+  background: #ffffff;
+}
+
+.drop-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(223, 234, 230, 0.92);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  pointer-events: none;
+  padding: 16px;
+  text-align: center;
+}
+.drop-overlay[hidden] { display: none; }
+
+.preview-meta {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.sample-badge, .dim-badge {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.sample-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: #c3d7cf;
+}
+.dim-badge { margin-inline-start: auto; }
+.sample-badge[hidden], .dim-badge:empty { display: none; }
+
+.import-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  padding: 8px 14px;
+}
+.btn-secondary:hover:not(:disabled) { background: var(--accent-soft); border-color: #b7ccc4; }
+.btn-secondary svg, .btn-primary svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+  font-weight: 500;
+  margin-inline-start: auto;
+}
+.btn-ghost:hover:not(:disabled) { background: var(--surface-alt); color: var(--ink); }
+
+.drop-hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+.queue-section {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 10px 12px;
+}
+.queue-section[hidden] { display: none; }
+
+.queue-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.queue-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.thumb-item {
+  position: relative;
+  flex: 0 0 72px;
+  height: 54px;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background: var(--surface-alt);
+  overflow: hidden;
+  padding: 0;
+  cursor: pointer;
+}
+.thumb-item.active { border-color: var(--accent); }
+.thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.thumb-remove {
+  position: absolute;
+  top: 2px;
+  inset-inline-end: 2px;
+  min-width: 22px;
+  min-height: 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 999px;
+  background: rgba(34, 42, 39, 0.82);
+  color: #ffffff;
+  font-size: 0.85rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.field-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+label, .field-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.chip-mini {
+  min-height: 30px;
+  min-width: auto;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.chip-mini:hover { background: #cfe0da; }
+
+textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 0.98rem;
+  line-height: 1.45;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink);
+  resize: vertical;
+  min-height: 62px;
+}
+textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+
+.preset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.preset-chip {
+  min-height: 38px;
+  padding: 6px 11px;
+  font-size: 0.85rem;
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.preset-chip:hover { background: var(--accent-soft); border-color: #b5cbc2; }
+.preset-chip.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.sliders-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+}
+
+.slider-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.slider-field output {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 3.1ch;
+  text-align: end;
+}
+
+input[type="range"] {
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.color-format-row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.color-group, .format-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.swatches {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.swatch {
+  min-width: 34px;
+  min-height: 34px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--sw);
+  border: 2px solid rgba(34, 42, 39, 0.16);
+}
+.swatch-light { border-color: #9ba09b; }
+.swatch[aria-checked="true"] {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#customColor {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: conic-gradient(#ef4444, #eab308, #22c55e, #3b82f6, #a855f7, #ef4444);
+  cursor: pointer;
+  overflow: hidden;
+}
+#customColor::-webkit-color-swatch-wrapper { padding: 3px; }
+#customColor::-webkit-color-swatch { border: 0; border-radius: 999px; }
+#customColor::-moz-color-swatch { border: 0; border-radius: 999px; }
+
+.segmented {
+  display: inline-flex;
+  background: var(--surface-alt);
+  border-radius: 10px;
+  padding: 3px;
+  gap: 3px;
+}
+.seg-btn {
+  min-width: 58px;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+.seg-btn[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+}
+
+.export-area {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.btn-primary {
+  width: 100%;
+  min-height: 50px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--accent);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 12px;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+
+.export-secondary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.link-btn {
+  min-height: 36px;
+  min-width: auto;
+  padding: 4px 6px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.link-btn[hidden] { display: none; }
+.link-btn:hover { background: var(--accent-soft); }
+
+.toast {
+  position: fixed;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: #222a27;
+  color: #fffef9;
+  padding: 10px 16px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(92vw, 28rem);
+  z-index: 40;
+  font-size: 0.92rem;
+}
+.toast[hidden] { display: none; }
+.toast-undo {
+  min-height: 34px;
+  min-width: auto;
+  padding: 4px 10px;
+  background: #dfeae6;
+  color: #183731;
+  font-weight: 700;
+  border-radius: 8px;
+}
+
+dialog {
+  color: var(--ink);
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 0;
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.25);
+}
+dialog::backdrop { background: rgba(34, 42, 39, 0.45); }
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+h2 { margin: 0; font-size: 1.25rem; }
+h3 { margin: 1rem 0 0.25rem; font-size: 1rem; }
+p { margin: 0.25rem 0 0.75rem; }
+
+.share-box {
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+.share-btn { width: 100%; }
+.muted { font-size: 0.84rem; color: var(--ink-soft); margin: 6px 0 0; }
+
+.help-copy p { font-size: 0.94rem; line-height: 1.55; }
+
+#update[hidden] { display: none; }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.94rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--ink-soft); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+}
+.footer-links { margin: 0.4rem 0 0.7rem; }
+footer a, summary { color: var(--accent); cursor: pointer; }
+.offline-note { font-size: 0.85rem; color: var(--ink-soft); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 860px) {
+  .workspace { grid-template-columns: 1fr; }
+  .canvas-stage { min-height: 200px; }
+  #previewCanvas { max-height: calc(46vh - 44px); }
+}
+
+@media (max-width: 560px) {
+  .topbar { flex-wrap: nowrap; align-items: center; }
+  .brand-group { flex-direction: column; align-items: flex-start; gap: 1px; }
+  .meta-line { font-size: 0.78rem; }
+  #language { min-width: 7.4rem; padding: 6px 8px; font-size: 0.92rem; }
+  .sliders-grid { grid-template-columns: 1fr; gap: 10px; }
+  .import-bar .btn-secondary { flex: 1 1 42%; }
+  .btn-ghost { margin-inline-start: 0; width: 100%; min-height: 36px; padding: 4px 8px; text-align: start; justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <div id="errorBanner" class="error-banner" role="alert" hidden>
+    <span data-text="errorBanner">Something went wrong.</span>
+    <span class="error-actions">
+      <button id="reloadBtn" type="button" data-text="reload">Reload</button>
+      <button id="resetSettingsReload" type="button" data-text="resetAndReload">Reset settings</button>
+    </span>
+  </div>
+
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <strong id="appTitle" data-text="title">Watermark Shield</strong>
+        <span class="meta-line" dir="ltr">
+          <small id="version">v001</small> <small class="beta-tag">· Beta</small> <small class="author-tag">by TaiOne</small>
+        </span>
+      </div>
+      <div class="header-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <div class="privacy-pill" role="note">
+      <svg class="shield-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2.5l7.5 3v6c0 4.8-3.2 8.9-7.5 10.5-4.3-1.6-7.5-5.7-7.5-10.5v-6L12 2.5z"/>
+        <path d="M9 12.2l2 2 4-4.2"/>
+      </svg>
+      <span data-text="privacyBadge">100% offline · Files never leave your device</span>
+    </div>
+
+    <div class="workspace">
+      <section class="stage-col" aria-label="Preview">
+        <div id="dropZone" class="canvas-stage">
+          <div id="previewMeta" class="preview-meta">
+            <span id="sampleBadge" class="sample-badge" data-text="sampleTag" hidden>Sample</span>
+            <span id="dimBadge" class="dim-badge" dir="ltr"></span>
+          </div>
+          <canvas id="previewCanvas" aria-label="Watermarked preview"></canvas>
+          <div id="dropOverlay" class="drop-overlay" hidden>
+            <strong data-text="dropTitle">Drop photos or choose files</strong>
+          </div>
+        </div>
+
+        <div class="import-bar">
+          <input id="fileInput" type="file" accept="image/*" multiple hidden>
+          <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+          <button id="addPhotosBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <span data-text="addPhotos">Add photos</span>
+          </button>
+          <button id="takePhotoBtn" type="button" class="btn-secondary">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <span data-text="takePhoto">Take photo</span>
+          </button>
+          <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample ID</button>
+        </div>
+        <p class="drop-hint" data-text="dropSub">ID, passport, or contract · Single or batch · EXIF stripped</p>
+
+        <div id="queueSection" class="queue-section" hidden>
+          <div class="queue-header">
+            <span class="queue-title"><span data-text="queueLabel">Photos</span> (<span id="queueCount">0</span>)</span>
+            <button id="clearAllBtn" type="button" class="link-btn" data-text="clearAll">Clear all</button>
+          </div>
+          <div id="queueStrip" class="queue-strip" role="list"></div>
+        </div>
+      </section>
+
+      <section class="panel-col" aria-label="Watermark settings">
+        <div class="card">
+          <div class="field">
+            <div class="field-row">
+              <label for="wmText" data-text="textLabel">Watermark text</label>
+              <button id="addDateBtn" type="button" class="chip-mini" data-text="addDate">+ Date</button>
+            </div>
+            <textarea id="wmText" rows="2" maxlength="160" data-placeholder="textPlaceholder" placeholder="e.g. For lease agreement only"></textarea>
+          </div>
+
+          <div class="field">
+            <span class="field-label" data-text="presetsLabel">Quick presets</span>
+            <div class="preset-list">
+              <button type="button" class="preset-chip" data-preset="presetLease" data-text="presetLease">For lease agreement only. Invalid for other uses.</button>
+              <button type="button" class="preset-chip" data-preset="presetCard" data-text="presetCard">For credit card application only</button>
+              <button type="button" class="preset-chip" data-preset="presetJob" data-text="presetJob">For job onboarding only</button>
+            </div>
+          </div>
+
+          <div class="sliders-grid">
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmSize" data-text="sizeLabel">Size</label>
+                <output id="wmSizeOut" for="wmSize" dir="ltr">42</output>
+              </div>
+              <input id="wmSize" type="range" min="18" max="90" step="1" value="42">
+            </div>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmDensity" data-text="densityLabel">Density</label>
+                <output id="wmDensityOut" for="wmDensity" dir="ltr">3</output>
+              </div>
+              <input id="wmDensity" type="range" min="1" max="5" step="1" value="3">
+            </div>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmAngle" data-text="angleLabel">Angle</label>
+                <output id="wmAngleOut" for="wmAngle" dir="ltr">-30°</output>
+              </div>
+              <input id="wmAngle" type="range" min="-60" max="60" step="5" value="-30">
+            </div>
+
+            <div class="slider-field">
+              <div class="field-row">
+                <label for="wmOpacity" data-text="opacityLabel">Opacity</label>
+                <output id="wmOpacityOut" for="wmOpacity" dir="ltr">34%</output>
+              </div>
+              <input id="wmOpacity" type="range" min="10" max="85" step="2" value="34">
+            </div>
+          </div>
+
+          <div class="field color-format-row">
+            <div class="color-group">
+              <span class="field-label" data-text="colorLabel">Color</span>
+              <div class="swatches" role="radiogroup" aria-label="Color">
+                <button type="button" class="swatch" data-color="#1f2933" style="--sw:#1f2933" aria-label="#1f2933" aria-checked="true" role="radio"></button>
+                <button type="button" class="swatch" data-color="#b91c1c" style="--sw:#b91c1c" aria-label="#b91c1c" aria-checked="false" role="radio"></button>
+                <button type="button" class="swatch" data-color="#1d4ed8" style="--sw:#1d4ed8" aria-label="#1d4ed8" aria-checked="false" role="radio"></button>
+                <button type="button" class="swatch" data-color="#1e4d40" style="--sw:#1e4d40" aria-label="#1e4d40" aria-checked="false" role="radio"></button>
+                <button type="button" class="swatch swatch-light" data-color="#ffffff" style="--sw:#ffffff" aria-label="#ffffff" aria-checked="false" role="radio"></button>
+                <input id="customColor" type="color" value="#1f2933" aria-label="Custom color">
+              </div>
+            </div>
+
+            <div class="format-group">
+              <span class="field-label" data-text="formatLabel">Format</span>
+              <div class="segmented" role="radiogroup" aria-label="Format">
+                <button type="button" class="seg-btn" data-format="png" aria-checked="true" role="radio">PNG</button>
+                <button type="button" class="seg-btn" data-format="jpg" aria-checked="false" role="radio">JPG</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="export-area">
+            <button id="downloadBtn" type="button" class="btn-primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span id="downloadBtnLabel" data-text="downloadOne">Download image</span>
+            </button>
+            <div class="export-secondary">
+              <button id="downloadCurrentBtn" type="button" class="link-btn" data-text="downloadCurrent" hidden>Save this one</button>
+              <button id="resetStyleBtn" type="button" class="link-btn" data-text="resetStyle">Reset style</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <span id="toastMsg"></span>
+    <button id="undoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
+  </div>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="submit" aria-label="Close">×</button>
+    </form>
+
+    <div class="share-box">
+      <button id="shareApp" type="button" class="btn-secondary share-btn" data-text="shareApp">Share this tool</button>
+      <p class="muted" data-text="shareNote">Shares the tool link only — never your photos or watermark text.</p>
+    </div>
+
+    <div class="help-copy">
+      <p data-text="helpPrivacy"></p>
+      <p data-text="helpHow"></p>
+      <p data-text="helpShortcuts"></p>
+    </div>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <p class="footer-links">
+        <p class="offline-note">More apps by TaiOne ↗ — peterkuo.github.io/webApps/</p>
+      </p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const baseMessages = {
+  "en": {
+    "name": "English",
+    "title": "Watermark Shield",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "privacyBadge": "100% offline · Files never leave your device",
+    "dropTitle": "Drop photos or choose files",
+    "dropSub": "ID, passport, or contract · Single or batch · EXIF stripped",
+    "addPhotos": "Add photos",
+    "takePhoto": "Take photo",
+    "loadSample": "Sample ID",
+    "sampleTag": "Sample",
+    "queueLabel": "Photos",
+    "clearAll": "Clear all",
+    "undo": "Undo",
+    "clearedToast": "Cleared. Tap Undo to restore.",
+    "textLabel": "Watermark text",
+    "textPlaceholder": "e.g. For lease agreement only",
+    "addDate": "+ Date",
+    "presetsLabel": "Quick presets",
+    "presetLease": "For lease agreement only. Invalid for other uses.",
+    "presetCard": "For credit card application only",
+    "presetJob": "For job onboarding only",
+    "sizeLabel": "Size",
+    "densityLabel": "Density",
+    "angleLabel": "Angle",
+    "opacityLabel": "Opacity",
+    "colorLabel": "Color",
+    "customColor": "Custom color",
+    "formatLabel": "Format",
+    "downloadOne": "Download image",
+    "downloadBatch": "Download all as ZIP",
+    "downloadCurrent": "Save this one",
+    "processing": "Exporting…",
+    "exported": "Saved",
+    "invalidFile": "Skipped unsupported file.",
+    "exportError": "Could not export this image. Try JPG or a smaller photo.",
+    "resetStyle": "Reset style",
+    "shareApp": "Share this tool",
+    "shareCopied": "Tool link copied.",
+    "shareFailed": "Could not copy. Select the link manually.",
+    "shareNote": "Shares the tool link only — never your photos or watermark text.",
+    "helpPrivacy": "All image processing runs 100% offline inside your browser using Canvas. Nothing is uploaded. Exporting automatically strips original EXIF/GPS metadata, and custom watermark text is never stored.",
+    "helpHow": "Drag, paste (Ctrl+V / ⌘V), or take a photo. Pick a preset or enter custom text, tune size, density, angle, opacity, and color, then download PNG/JPG. Multiple photos bundle into one ZIP file.",
+    "helpShortcuts": "Shortcuts: Ctrl+S / ⌘S saves this tool as an offline HTML file. Press ? for Help and Esc to close dialogs.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsLabel": "More apps by TaiOne (opens in a new tab)",
+    "errorBanner": "Something went wrong.",
+    "reload": "Reload",
+    "resetAndReload": "Reset settings",
+    "removePhoto": "Remove photo"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "title": "證件浮水印",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "privacyBadge": "100% 斷網離線 · 檔案絕不離開裝置",
+    "dropTitle": "拖曳照片至此，或點擊選擇檔案",
+    "dropSub": "身分證、護照、合約 · 支援單張與批次 · 自動清除 EXIF",
+    "addPhotos": "選擇照片",
+    "takePhoto": "拍照匯入",
+    "loadSample": "載入範例",
+    "sampleTag": "範例",
+    "queueLabel": "待處理照片",
+    "clearAll": "全部清除",
+    "undo": "復原",
+    "clearedToast": "已清除，點「復原」可還原。",
+    "textLabel": "浮水印文字",
+    "textPlaceholder": "例如：僅供租屋簽約使用，他用無效",
+    "addDate": "+ 今日日期",
+    "presetsLabel": "常用範本",
+    "presetLease": "僅供租屋簽約使用，他用無效",
+    "presetCard": "僅供申辦信用卡使用",
+    "presetJob": "僅供入職報到使用",
+    "sizeLabel": "字級",
+    "densityLabel": "密度",
+    "angleLabel": "角度",
+    "opacityLabel": "透明度",
+    "colorLabel": "顏色",
+    "customColor": "自訂顏色",
+    "formatLabel": "輸出格式",
+    "downloadOne": "下載浮水印圖片",
+    "downloadBatch": "批次下載全部 (ZIP)",
+    "downloadCurrent": "單獨下載這張",
+    "processing": "匯出中…",
+    "exported": "已下載",
+    "invalidFile": "已略過不支援的檔案格式。",
+    "exportError": "無法匯出此圖片，請改用 JPG 或縮小尺寸再試。",
+    "resetStyle": "重設樣式",
+    "shareApp": "分享此工具",
+    "shareCopied": "已複製工具連結。",
+    "shareFailed": "無法複製，請手動選取網址。",
+    "shareNote": "僅分享本工具網址，絕不包含你的照片或浮水印文字。",
+    "helpPrivacy": "所有影像處理皆在瀏覽器本機 Canvas 完成，支援 100% 斷網離線，絕不上傳任何檔案。匯出時會自動清除原始 EXIF／GPS 拍攝資訊，且不會將自訂浮水印文字寫入儲存空間。",
+    "helpHow": "可拖曳、貼上截圖（Ctrl+V / ⌘V）或直接拍照匯入，支援單張與多張批次。點選常用範本或自行輸入文字，微調字級、密度、角度、透明度與顏色後一鍵下載高清 PNG／JPG（多張自動打包為 ZIP）。",
+    "helpShortcuts": "快捷鍵：Ctrl+S / ⌘S 另存離線 HTML 單檔，按 ? 開啟說明，按 Esc 關閉彈窗。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）",
+    "errorBanner": "發生未預期的錯誤。",
+    "reload": "重新載入",
+    "resetAndReload": "重設設定",
+    "removePhoto": "移除這張照片"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "title": "证件水印",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "privacyBadge": "100% 断网离线 · 文件绝不离开设备",
+    "dropTitle": "拖拽照片到此处，或点击选择文件",
+    "dropSub": "身份证、护照、合同 · 支持单张与批量 · 自动清除 EXIF",
+    "addPhotos": "选择照片",
+    "takePhoto": "拍照导入",
+    "loadSample": "加载示例",
+    "sampleTag": "示例",
+    "queueLabel": "待处理照片",
+    "clearAll": "全部清除",
+    "undo": "撤销",
+    "clearedToast": "已清除，点击“撤销”可恢复。",
+    "textLabel": "水印文字",
+    "textPlaceholder": "例如：仅供租房签约使用，他用无效",
+    "addDate": "+ 今日日期",
+    "presetsLabel": "常用模板",
+    "presetLease": "仅供租房签约使用，他用无效",
+    "presetCard": "仅供申办信用卡使用",
+    "presetJob": "仅供入职报到使用",
+    "sizeLabel": "字号",
+    "densityLabel": "密度",
+    "angleLabel": "角度",
+    "opacityLabel": "透明度",
+    "colorLabel": "颜色",
+    "customColor": "自定义颜色",
+    "formatLabel": "导出格式",
+    "downloadOne": "下载水印图片",
+    "downloadBatch": "批量下载全部 (ZIP)",
+    "downloadCurrent": "单独下载当前这张",
+    "processing": "导出中…",
+    "exported": "已下载",
+    "invalidFile": "已跳过不支持的文件格式。",
+    "exportError": "无法导出该图片，请改用 JPG 或缩小尺寸再试。",
+    "resetStyle": "重置样式",
+    "shareApp": "分享此工具",
+    "shareCopied": "已复制工具链接。",
+    "shareFailed": "无法复制，请手动选择链接。",
+    "shareNote": "仅分享本工具链接，绝不包含您的照片或水印文字。",
+    "helpPrivacy": "所有图像处理均在浏览器本地 Canvas 完成，100% 断网离线，绝不上传。导出时自动清除原始 EXIF／GPS 元数据，且不保存自定义水印文字。",
+    "helpHow": "可拖拽、粘贴截图（Ctrl+V / ⌘V）或拍照导入，支持批量处理。选择模板或输入文字，调整字号、密度、角度、透明度和颜色后一键下载 PNG／JPG（多张打包为 ZIP）。",
+    "helpShortcuts": "快捷键：Ctrl+S / ⌘S 保存离线 HTML 文件，? 打开说明，Esc 关闭弹窗。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（在新标签页中打开）",
+    "errorBanner": "发生意外错误。",
+    "reload": "重新加载",
+    "resetAndReload": "重置设置",
+    "removePhoto": "移除此照片"
+  },
+  "ja": {
+    "name": "日本語",
+    "title": "透かしシールド",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "privacyBadge": "100% オフライン · ファイルは端末から出ません",
+    "dropTitle": "写真をドロップ、またはファイルを選択",
+    "dropSub": "身分証・パスポート・契約書 · 一括対応 · EXIF 自動削除",
+    "addPhotos": "写真を選ぶ",
+    "takePhoto": "撮影して追加",
+    "loadSample": "サンプル",
+    "sampleTag": "例",
+    "queueLabel": "写真",
+    "clearAll": "すべて消去",
+    "undo": "元に戻す",
+    "clearedToast": "消去しました。「元に戻す」で復元できます。",
+    "textLabel": "透かしテキスト",
+    "textPlaceholder": "例：賃貸契約専用・目的外使用禁止",
+    "addDate": "+ 日付",
+    "presetsLabel": "テンプレート",
+    "presetLease": "賃貸契約専用・他用途無効",
+    "presetCard": "クレジットカード申込専用",
+    "presetJob": "入社手続き提出専用",
+    "sizeLabel": "サイズ",
+    "densityLabel": "密度",
+    "angleLabel": "角度",
+    "opacityLabel": "透明度",
+    "colorLabel": "色",
+    "customColor": "カスタム色",
+    "formatLabel": "保存形式",
+    "downloadOne": "画像をダウンロード",
+    "downloadBatch": "すべて ZIP で保存",
+    "downloadCurrent": "この画像のみ保存",
+    "processing": "書き出し中…",
+    "exported": "保存しました",
+    "invalidFile": "非対応のファイルをスキップしました。",
+    "exportError": "書き出しに失敗しました。JPG または小さいサイズをお試しください。",
+    "resetStyle": "スタイル初期化",
+    "shareApp": "このツールを共有",
+    "shareCopied": "リンクをコピーしました。",
+    "shareFailed": "コピーできませんでした。",
+    "shareNote": "ツールのリンクのみ共有され、写真や文字は含まれません。",
+    "helpPrivacy": "すべての処理はブラウザ内 Canvas でオフライン実行されます。画像は送信されず、書き出し時に EXIF／GPS 情報も自動削除されます。",
+    "helpHow": "ドロップ・貼り付け・撮影で写真を追加し、透かし文字と各種スライダーを調整して PNG／JPG で保存します。複数枚は ZIP にまとまります。",
+    "helpShortcuts": "ショートカット：Ctrl+S / ⌘S でオフライン HTML 保存、? でヘルプ、Esc で閉じる。",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブ）",
+    "errorBanner": "問題が発生しました。",
+    "reload": "再読み込み",
+    "resetAndReload": "設定をリセット",
+    "removePhoto": "写真を削除"
+  },
+  "ko": {
+    "name": "한국어",
+    "title": "워터마크 방패",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "privacyBadge": "100% 오프라인 · 파일은 기기 밖으로 나가지 않습니다",
+    "dropTitle": "사진을 끌어놓거나 파일 선택",
+    "dropSub": "신분증·여권·계약서 · 일괄 처리 · EXIF 자동 제거",
+    "addPhotos": "사진 선택",
+    "takePhoto": "사진 촬영",
+    "loadSample": "샘플 보기",
+    "sampleTag": "예시",
+    "queueLabel": "사진 목록",
+    "clearAll": "전체 지우기",
+    "undo": "실행 취소",
+    "clearedToast": "삭제되었습니다. 실행 취소로 복원할 수 있습니다.",
+    "textLabel": "워터마크 문구",
+    "textPlaceholder": "예: 임대차 계약용, 타 용도 사용 금지",
+    "addDate": "+ 날짜",
+    "presetsLabel": "자주 쓰는 템플릿",
+    "presetLease": "임대차 계약 전용, 타 용도 무효",
+    "presetCard": "신용카드 발급 신청 전용",
+    "presetJob": "입사 서류 제출 전용",
+    "sizeLabel": "크기",
+    "densityLabel": "밀도",
+    "angleLabel": "각도",
+    "opacityLabel": "투명도",
+    "colorLabel": "색상",
+    "customColor": "사용자 지정 색상",
+    "formatLabel": "형식",
+    "downloadOne": "이미지 다운로드",
+    "downloadBatch": "전체 ZIP 다운로드",
+    "downloadCurrent": "이 사진만 저장",
+    "processing": "내보내는 중…",
+    "exported": "저장됨",
+    "invalidFile": "지원하지 않는 파일을 건너뛰었습니다.",
+    "exportError": "내보내기에 실패했습니다. JPG 또는 더 작은 사진을 시도하세요.",
+    "resetStyle": "스타일 초기화",
+    "shareApp": "이 도구 공유",
+    "shareCopied": "링크를 복사했습니다.",
+    "shareFailed": "복사에 실패했습니다.",
+    "shareNote": "도구 링크만 공유하며 사진이나 문구는 포함되지 않습니다.",
+    "helpPrivacy": "모든 처리는 브라우저 내 Canvas에서 100% 오프라인으로 진행됩니다. 파일은 업로드되지 않으며 내보낼 때 EXIF/GPS 정보가 자동 삭제됩니다.",
+    "helpHow": "사진을 끌어놓거나 붙여넣기·촬영 후 문구와 크기·밀도·각도·투명도·색상을 조절해 PNG/JPG로 저장하세요. 여러 장은 ZIP으로 묶입니다.",
+    "helpShortcuts": "단축키: Ctrl+S / ⌘S 오프라인 HTML 저장, ? 도움말, Esc 닫기.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기(새 탭)",
+    "errorBanner": "오류가 발생했습니다.",
+    "reload": "새로고침",
+    "resetAndReload": "설정 초기화",
+    "removePhoto": "사진 제거"
+  },
+  "es": {
+    "name": "Español",
+    "title": "Escudo de marca de agua",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "privacyBadge": "100 % sin conexión · Los archivos nunca salen del dispositivo",
+    "dropTitle": "Suelta fotos o elige archivos",
+    "dropSub": "DNI, pasaporte o contrato · Lotes · Elimina EXIF",
+    "addPhotos": "Añadir fotos",
+    "takePhoto": "Tomar foto",
+    "loadSample": "Ejemplo",
+    "sampleTag": "Ejemplo",
+    "queueLabel": "Fotos",
+    "clearAll": "Borrar todo",
+    "undo": "Deshacer",
+    "clearedToast": "Borrado. Pulsa Deshacer para restaurar.",
+    "textLabel": "Texto de marca de agua",
+    "textPlaceholder": "Ej.: Solo para contrato de alquiler",
+    "addDate": "+ Fecha",
+    "presetsLabel": "Plantillas",
+    "presetLease": "Solo para contrato de alquiler. No válido para otros usos.",
+    "presetCard": "Solo para solicitud de tarjeta de crédito",
+    "presetJob": "Solo para alta laboral",
+    "sizeLabel": "Tamaño",
+    "densityLabel": "Densidad",
+    "angleLabel": "Ángulo",
+    "opacityLabel": "Opacidad",
+    "colorLabel": "Color",
+    "customColor": "Color personalizado",
+    "formatLabel": "Formato",
+    "downloadOne": "Descargar imagen",
+    "downloadBatch": "Descargar todo (ZIP)",
+    "downloadCurrent": "Guardar esta",
+    "processing": "Exportando…",
+    "exported": "Guardado",
+    "invalidFile": "Archivo no compatible omitido.",
+    "exportError": "No se pudo exportar. Prueba con JPG o una foto más pequeña.",
+    "resetStyle": "Restablecer estilo",
+    "shareApp": "Compartir herramienta",
+    "shareCopied": "Enlace copiado.",
+    "shareFailed": "No se pudo copiar el enlace.",
+    "shareNote": "Solo comparte el enlace de la herramienta, nunca tus fotos.",
+    "helpPrivacy": "Todo se procesa sin conexión con Canvas en tu navegador. Nada se sube y los metadatos EXIF/GPS se eliminan al exportar.",
+    "helpHow": "Arrastra, pega o fotografía tu documento, ajusta la marca de agua y descarga PNG/JPG o ZIP por lotes.",
+    "helpShortcuts": "Atajos: Ctrl+S / ⌘S guarda HTML sin conexión, ? abre Ayuda, Esc cierra.",
+    "moreApps": "Más apps de TaiOne ↗",
+    "moreAppsLabel": "Más apps de TaiOne (nueva pestaña)",
+    "errorBanner": "Algo salió mal.",
+    "reload": "Recargar",
+    "resetAndReload": "Restablecer ajustes",
+    "removePhoto": "Quitar foto"
+  },
+  "pt": {
+    "name": "Português",
+    "title": "Escudo de marca d’água",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "privacyBadge": "100% offline · Os arquivos nunca saem do dispositivo",
+    "dropTitle": "Arraste fotos ou escolha arquivos",
+    "dropSub": "RG, passaporte ou contrato · Lote · Remove EXIF",
+    "addPhotos": "Adicionar fotos",
+    "takePhoto": "Tirar foto",
+    "loadSample": "Exemplo",
+    "sampleTag": "Exemplo",
+    "queueLabel": "Fotos",
+    "clearAll": "Limpar tudo",
+    "undo": "Desfazer",
+    "clearedToast": "Limpo. Toque em Desfazer para restaurar.",
+    "textLabel": "Texto da marca d’água",
+    "textPlaceholder": "Ex.: Apenas para contrato de aluguel",
+    "addDate": "+ Data",
+    "presetsLabel": "Modelos",
+    "presetLease": "Apenas para contrato de aluguel. Inválido para outros fins.",
+    "presetCard": "Apenas para solicitação de cartão de crédito",
+    "presetJob": "Apenas para admissão de emprego",
+    "sizeLabel": "Tamanho",
+    "densityLabel": "Densidade",
+    "angleLabel": "Ângulo",
+    "opacityLabel": "Opacidade",
+    "colorLabel": "Cor",
+    "customColor": "Cor personalizada",
+    "formatLabel": "Formato",
+    "downloadOne": "Baixar imagem",
+    "downloadBatch": "Baixar tudo (ZIP)",
+    "downloadCurrent": "Salvar esta",
+    "processing": "Exportando…",
+    "exported": "Salvo",
+    "invalidFile": "Arquivo não compatível ignorado.",
+    "exportError": "Não foi possível exportar. Tente JPG ou foto menor.",
+    "resetStyle": "Redefinir estilo",
+    "shareApp": "Compartilhar ferramenta",
+    "shareCopied": "Link copiado.",
+    "shareFailed": "Falha ao copiar link.",
+    "shareNote": "Compartilha apenas o link da ferramenta, nunca suas fotos.",
+    "helpPrivacy": "O processamento é 100% offline via Canvas no navegador. Nada é enviado e os metadados EXIF/GPS são removidos.",
+    "helpHow": "Arraste, cole ou fotografe documentos, ajuste a marca d’água e baixe em PNG/JPG ou ZIP.",
+    "helpShortcuts": "Atalhos: Ctrl+S / ⌘S salva HTML offline, ? abre Ajuda, Esc fecha.",
+    "moreApps": "Mais apps de TaiOne ↗",
+    "moreAppsLabel": "Mais apps de TaiOne (nova aba)",
+    "errorBanner": "Algo deu errado.",
+    "reload": "Recarregar",
+    "resetAndReload": "Redefinir ajustes",
+    "removePhoto": "Remover foto"
+  },
+  "fr": {
+    "name": "Français",
+    "title": "Bouclier filigrane",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "privacyBadge": "100 % hors ligne · Aucun fichier ne quitte l’appareil",
+    "dropTitle": "Déposez des photos ou choisissez des fichiers",
+    "dropSub": "Pièce d’identité, passeport, contrat · Lots · EXIF supprimé",
+    "addPhotos": "Ajouter",
+    "takePhoto": "Prendre une photo",
+    "loadSample": "Exemple",
+    "sampleTag": "Exemple",
+    "queueLabel": "Photos",
+    "clearAll": "Tout effacer",
+    "undo": "Annuler",
+    "clearedToast": "Effacé. Appuyez sur Annuler pour restaurer.",
+    "textLabel": "Texte du filigrane",
+    "textPlaceholder": "Ex. : Bail locatif uniquement",
+    "addDate": "+ Date",
+    "presetsLabel": "Modèles",
+    "presetLease": "Pour bail locatif uniquement. Invalide pour tout autre usage.",
+    "presetCard": "Pour demande de carte bancaire uniquement",
+    "presetJob": "Pour embauche uniquement",
+    "sizeLabel": "Taille",
+    "densityLabel": "Densité",
+    "angleLabel": "Angle",
+    "opacityLabel": "Opacité",
+    "colorLabel": "Couleur",
+    "customColor": "Couleur personnalisée",
+    "formatLabel": "Format",
+    "downloadOne": "Télécharger l’image",
+    "downloadBatch": "Tout télécharger (ZIP)",
+    "downloadCurrent": "Enregistrer celle-ci",
+    "processing": "Exportation…",
+    "exported": "Enregistré",
+    "invalidFile": "Fichier non pris en charge ignoré.",
+    "exportError": "Export impossible. Essayez en JPG ou plus petit.",
+    "resetStyle": "Réinitialiser",
+    "shareApp": "Partager l’outil",
+    "shareCopied": "Lien copié.",
+    "shareFailed": "Copie impossible.",
+    "shareNote": "Partage uniquement le lien, jamais vos photos.",
+    "helpPrivacy": "Tout est traité localement hors ligne via Canvas. Aucun envoi, et les métadonnées EXIF/GPS sont retirées à l’export.",
+    "helpHow": "Déposez, collez ou photographiez vos documents, réglez le filigrane puis téléchargez en PNG/JPG ou ZIP.",
+    "helpShortcuts": "Raccourcis : Ctrl+S / ⌘S export HTML hors ligne, ? Aide, Échap fermer.",
+    "moreApps": "Autres apps de TaiOne ↗",
+    "moreAppsLabel": "Autres apps de TaiOne (nouvel onglet)",
+    "errorBanner": "Une erreur est survenue.",
+    "reload": "Recharger",
+    "resetAndReload": "Réinitialiser",
+    "removePhoto": "Retirer la photo"
+  },
+  "de": {
+    "name": "Deutsch",
+    "title": "Wasserzeichen-Schutz",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "privacyBadge": "100 % offline · Dateien verlassen nie dein Gerät",
+    "dropTitle": "Fotos hier ablegen oder Dateien wählen",
+    "dropSub": "Ausweis, Reisepass, Vertrag · Stapel · EXIF entfernt",
+    "addPhotos": "Fotos wählen",
+    "takePhoto": "Foto aufnehmen",
+    "loadSample": "Beispiel",
+    "sampleTag": "Beispiel",
+    "queueLabel": "Fotos",
+    "clearAll": "Alle löschen",
+    "undo": "Rückgängig",
+    "clearedToast": "Gelöscht. Zum Wiederherstellen Rückgängig tippen.",
+    "textLabel": "Wasserzeichen-Text",
+    "textPlaceholder": "z. B. Nur für Mietvertrag",
+    "addDate": "+ Datum",
+    "presetsLabel": "Vorlagen",
+    "presetLease": "Nur für Mietvertrag. Für andere Zwecke ungültig.",
+    "presetCard": "Nur für Kreditkartenantrag",
+    "presetJob": "Nur für Bewerbung / Einstellung",
+    "sizeLabel": "Größe",
+    "densityLabel": "Dichte",
+    "angleLabel": "Winkel",
+    "opacityLabel": "Deckkraft",
+    "colorLabel": "Farbe",
+    "customColor": "Eigene Farbe",
+    "formatLabel": "Format",
+    "downloadOne": "Bild herunterladen",
+    "downloadBatch": "Alle als ZIP laden",
+    "downloadCurrent": "Nur dieses speichern",
+    "processing": "Exportiere…",
+    "exported": "Gespeichert",
+    "invalidFile": "Nicht unterstützte Datei übersprungen.",
+    "exportError": "Export fehlgeschlagen. JPG oder kleineres Foto testen.",
+    "resetStyle": "Stil zurücksetzen",
+    "shareApp": "Tool teilen",
+    "shareCopied": "Link kopiert.",
+    "shareFailed": "Kopieren fehlgeschlagen.",
+    "shareNote": "Teilt nur den Tool-Link, niemals deine Fotos.",
+    "helpPrivacy": "Alle Bilder werden 100 % offline per Canvas verarbeitet. Kein Upload, EXIF/GPS-Daten werden beim Export entfernt.",
+    "helpHow": "Fotos ablegen, einfügen oder aufnehmen, Wasserzeichen einstellen und als PNG/JPG oder ZIP laden.",
+    "helpShortcuts": "Kürzel: Strg+S / ⌘S speichert Offline-HTML, ? Hilfe, Esc schließen.",
+    "moreApps": "Weitere Apps von TaiOne ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne (neuer Tab)",
+    "errorBanner": "Etwas ist schiefgelaufen.",
+    "reload": "Neu laden",
+    "resetAndReload": "Zurücksetzen",
+    "removePhoto": "Foto entfernen"
+  },
+  "it": {
+    "name": "Italiano",
+    "title": "Scudo filigrana",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "privacyBadge": "100% offline · I file non lasciano il dispositivo",
+    "dropTitle": "Trascina le foto o scegli i file",
+    "dropSub": "Documento, passaporto, contratto · Lotto · EXIF rimosso",
+    "addPhotos": "Aggiungi foto",
+    "takePhoto": "Scatta foto",
+    "loadSample": "Esempio",
+    "sampleTag": "Esempio",
+    "queueLabel": "Foto",
+    "clearAll": "Cancella tutto",
+    "undo": "Annulla",
+    "clearedToast": "Cancellato. Tocca Annulla per ripristinare.",
+    "textLabel": "Testo filigrana",
+    "textPlaceholder": "Es.: Solo per contratto di affitto",
+    "addDate": "+ Data",
+    "presetsLabel": "Modelli",
+    "presetLease": "Solo per contratto di locazione. Non valido per altri usi.",
+    "presetCard": "Solo per richiesta carta di credito",
+    "presetJob": "Solo per assunzione",
+    "sizeLabel": "Dimensione",
+    "densityLabel": "Densità",
+    "angleLabel": "Angolo",
+    "opacityLabel": "Opacità",
+    "colorLabel": "Colore",
+    "customColor": "Colore personalizzato",
+    "formatLabel": "Formato",
+    "downloadOne": "Scarica immagine",
+    "downloadBatch": "Scarica tutto (ZIP)",
+    "downloadCurrent": "Salva questa",
+    "processing": "Esportazione…",
+    "exported": "Salvato",
+    "invalidFile": "File non supportato ignorato.",
+    "exportError": "Impossibile esportare. Prova JPG o foto più piccola.",
+    "resetStyle": "Reimposta stile",
+    "shareApp": "Condividi strumento",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile copiare.",
+    "shareNote": "Condivide solo il link dello strumento, mai le foto.",
+    "helpPrivacy": "L’elaborazione avviene offline nel browser tramite Canvas. Nessun caricamento e metadati EXIF/GPS rimossi.",
+    "helpHow": "Trascina, incolla o scatta foto, personalizza la filigrana e scarica PNG/JPG o ZIP.",
+    "helpShortcuts": "Scorciatoie: Ctrl+S / ⌘S HTML offline, ? Guida, Esc chiude.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Altre app di TaiOne (nuova scheda)",
+    "errorBanner": "Qualcosa è andato storto.",
+    "reload": "Ricarica",
+    "resetAndReload": "Reimposta",
+    "removePhoto": "Rimuovi foto"
+  },
+  "ru": {
+    "name": "Русский",
+    "title": "Щит водяных знаков",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "privacyBadge": "100% офлайн · Файлы не покидают устройство",
+    "dropTitle": "Перетащите фото или выберите файлы",
+    "dropSub": "Паспорт, ID, договор · Пакетно · Удаление EXIF",
+    "addPhotos": "Добавить фото",
+    "takePhoto": "Сделать фото",
+    "loadSample": "Образец",
+    "sampleTag": "Пример",
+    "queueLabel": "Фото",
+    "clearAll": "Очистить всё",
+    "undo": "Отменить",
+    "clearedToast": "Очищено. Нажмите «Отменить» для возврата.",
+    "textLabel": "Текст водяного знака",
+    "textPlaceholder": "Например: Только для договора аренды",
+    "addDate": "+ Дата",
+    "presetsLabel": "Шаблоны",
+    "presetLease": "Только для договора аренды. Недействительно для иных целей.",
+    "presetCard": "Только для заявки на кредитную карту",
+    "presetJob": "Только для трудоустройства",
+    "sizeLabel": "Размер",
+    "densityLabel": "Плотность",
+    "angleLabel": "Угол",
+    "opacityLabel": "Прозрачность",
+    "colorLabel": "Цвет",
+    "customColor": "Свой цвет",
+    "formatLabel": "Формат",
+    "downloadOne": "Скачать фото",
+    "downloadBatch": "Скачать всё (ZIP)",
+    "downloadCurrent": "Сохранить это",
+    "processing": "Экспорт…",
+    "exported": "Сохранено",
+    "invalidFile": "Неподдерживаемый файл пропущен.",
+    "exportError": "Ошибка экспорта. Попробуйте JPG или меньший размер.",
+    "resetStyle": "Сбросить стиль",
+    "shareApp": "Поделиться",
+    "shareCopied": "Ссылка скопирована.",
+    "shareFailed": "Не удалось скопировать.",
+    "shareNote": "Передаётся только ссылка на инструмент, без фото.",
+    "helpPrivacy": "Обработка выполняется локально офлайн в Canvas. Ничего не загружается, метаданные EXIF/GPS удаляются.",
+    "helpHow": "Перетащите, вставьте или снимите фото, настройте водяной знак и сохраните PNG/JPG или ZIP.",
+    "helpShortcuts": "Горячие клавиши: Ctrl+S / ⌘S HTML офлайн, ? справка, Esc закрыть.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (новая вкладка)",
+    "errorBanner": "Произошла ошибка.",
+    "reload": "Обновить",
+    "resetAndReload": "Сбросить настройки",
+    "removePhoto": "Удалить фото"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "title": "Filigran Kalkanı",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "privacyBadge": "%100 çevrimdışı · Dosyalar cihazınızdan çıkmaz",
+    "dropTitle": "Fotoğraf bırakın veya dosya seçin",
+    "dropSub": "Kimlik, pasaport, sözleşme · Toplu · EXIF silinir",
+    "addPhotos": "Fotoğraf ekle",
+    "takePhoto": "Fotoğraf çek",
+    "loadSample": "Örnek",
+    "sampleTag": "Örnek",
+    "queueLabel": "Fotoğraflar",
+    "clearAll": "Tümünü temizle",
+    "undo": "Geri al",
+    "clearedToast": "Temizlendi. Geri almak için dokunun.",
+    "textLabel": "Filigran metni",
+    "textPlaceholder": "Örn: Yalnızca kira sözleşmesi için",
+    "addDate": "+ Tarih",
+    "presetsLabel": "Şablonlar",
+    "presetLease": "Yalnızca kira sözleşmesi içindir. Başka amaçla geçersizdir.",
+    "presetCard": "Yalnızca kredi kartı başvurusu için",
+    "presetJob": "Yalnızca işe giriş için",
+    "sizeLabel": "Boyut",
+    "densityLabel": "Yoğunluk",
+    "angleLabel": "Açı",
+    "opacityLabel": "Saydamlık",
+    "colorLabel": "Renk",
+    "customColor": "Özel renk",
+    "formatLabel": "Biçim",
+    "downloadOne": "Görseli indir",
+    "downloadBatch": "Tümünü ZIP indir",
+    "downloadCurrent": "Bunu kaydet",
+    "processing": "Dışa aktarılıyor…",
+    "exported": "Kaydedildi",
+    "invalidFile": "Desteklenmeyen dosya atlandı.",
+    "exportError": "Dışa aktarılamadı. JPG veya küçük boyut deneyin.",
+    "resetStyle": "Stili sıfırla",
+    "shareApp": "Aracı paylaş",
+    "shareCopied": "Bağlantı kopyalandı.",
+    "shareFailed": "Kopyalanamadı.",
+    "shareNote": "Yalnızca araç bağlantısını paylaşır, fotoğraflarınızı değil.",
+    "helpPrivacy": "Tüm işlem Canvas ile tarayıcıda çevrimdışı yapılır. Hiçbir veri yüklenmez, EXIF/GPS bilgisi silinir.",
+    "helpHow": "Sürükleyin, yapıştırın veya çekin; filigranı ayarlayıp PNG/JPG veya ZIP indirin.",
+    "helpShortcuts": "Kısayollar: Ctrl+S / ⌘S çevrimdışı HTML, ? Yardım, Esc kapat.",
+    "moreApps": "TaiOne’ın diğer uygulamaları ↗",
+    "moreAppsLabel": "TaiOne’ın diğer uygulamaları (yeni sekme)",
+    "errorBanner": "Bir sorun oluştu.",
+    "reload": "Yeniden yükle",
+    "resetAndReload": "Ayarları sıfırla",
+    "removePhoto": "Fotoğrafı kaldır"
+  },
+  "ar": {
+    "name": "العربية",
+    "title": "درع العلامة المائية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "privacyBadge": "100% دون اتصال · لا تغادر الملفات جهازك",
+    "dropTitle": "أسقط الصور أو اختر الملفات",
+    "dropSub": "هوية، جواز سفر، عقد · دُفعات · إزالة EXIF",
+    "addPhotos": "إضافة صور",
+    "takePhoto": "التقاط صورة",
+    "loadSample": "مثال",
+    "sampleTag": "مثال",
+    "queueLabel": "الصور",
+    "clearAll": "مسح الكل",
+    "undo": "تراجع",
+    "clearedToast": "تم المسح. اضغط تراجع للاستعادة.",
+    "textLabel": "نص العلامة المائية",
+    "textPlaceholder": "مثال: لعقد الإيجار فقط",
+    "addDate": "+ التاريخ",
+    "presetsLabel": "قوالب سريعة",
+    "presetLease": "لعقد الإيجار فقط. غير صالح لأي استخدام آخر.",
+    "presetCard": "لطلب بطاقة ائتمان فقط",
+    "presetJob": "لإجراءات التوظيف فقط",
+    "sizeLabel": "الحجم",
+    "densityLabel": "الكثافة",
+    "angleLabel": "الزاوية",
+    "opacityLabel": "الشفافية",
+    "colorLabel": "اللون",
+    "customColor": "لون مخصص",
+    "formatLabel": "الصيغة",
+    "downloadOne": "تنزيل الصورة",
+    "downloadBatch": "تنزيل الكل (ZIP)",
+    "downloadCurrent": "حفظ هذه فقط",
+    "processing": "جارٍ التصدير…",
+    "exported": "تم الحفظ",
+    "invalidFile": "تم تخطي ملف غير مدعوم.",
+    "exportError": "تعذر التصدير. جرّب JPG أو صورة أصغر.",
+    "resetStyle": "إعادة ضبط النمط",
+    "shareApp": "مشاركة الأداة",
+    "shareCopied": "تم نسخ الرابط.",
+    "shareFailed": "تعذر النسخ.",
+    "shareNote": "يشارك رابط الأداة فقط دون صورك.",
+    "helpPrivacy": "تتم المعالجة محليًا دون اتصال باستخدام Canvas. لا يُرفع أي ملف وتُحذف بيانات EXIF/GPS تلقائيًا.",
+    "helpHow": "اسحب الصور أو الصقها أو التقطها، ثم اضبط العلامة المائية وحمّل PNG/JPG أو ZIP.",
+    "helpShortcuts": "اختصارات: Ctrl+S / ⌘S لحفظ HTML دون اتصال، ? للمساعدة، Esc للإغلاق.",
+    "moreApps": "تطبيقات أخرى من TaiOne ↗",
+    "moreAppsLabel": "تطبيقات أخرى من TaiOne (تبويب جديد)",
+    "errorBanner": "حدث خطأ ما.",
+    "reload": "إعادة التحميل",
+    "resetAndReload": "إعادة الضبط",
+    "removePhoto": "إزالة الصورة"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "title": "वॉटरमार्क शील्ड",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "privacyBadge": "100% ऑफ़लाइन · फ़ाइलें डिवाइस से बाहर नहीं जातीं",
+    "dropTitle": "फ़ोटो छोड़ें या फ़ाइलें चुनें",
+    "dropSub": "पहचान पत्र, पासपोर्ट, अनुबंध · बैच · EXIF हटाया जाता है",
+    "addPhotos": "फ़ोटो जोड़ें",
+    "takePhoto": "फ़ोटो लें",
+    "loadSample": "उदाहरण",
+    "sampleTag": "उदाहरण",
+    "queueLabel": "फ़ोटो",
+    "clearAll": "सब साफ़ करें",
+    "undo": "पूर्ववत करें",
+    "clearedToast": "हटाया गया। वापस लाने के लिए पूर्ववत दबाएँ।",
+    "textLabel": "वॉटरमार्क टेक्स्ट",
+    "textPlaceholder": "उदा.: केवल किराया अनुबंध के लिए",
+    "addDate": "+ तारीख़",
+    "presetsLabel": "टेम्पलेट",
+    "presetLease": "केवल किराया अनुबंध के लिए। अन्य उपयोग अमान्य।",
+    "presetCard": "केवल क्रेडिट कार्ड आवेदन के लिए",
+    "presetJob": "केवल नौकरी जॉइनिंग के लिए",
+    "sizeLabel": "आकार",
+    "densityLabel": "घनत्व",
+    "angleLabel": "कोण",
+    "opacityLabel": "पारदर्शिता",
+    "colorLabel": "रंग",
+    "customColor": "कस्टम रंग",
+    "formatLabel": "फ़ॉर्मेट",
+    "downloadOne": "इमेज डाउनलोड करें",
+    "downloadBatch": "सभी ZIP में डाउनलोड करें",
+    "downloadCurrent": "केवल यह सहेजें",
+    "processing": "एक्सपोर्ट हो रहा है…",
+    "exported": "सहेजा गया",
+    "invalidFile": "असमर्थित फ़ाइल छोड़ी गई।",
+    "exportError": "एक्सपोर्ट विफल। JPG या छोटा फ़ोटो आज़माएँ।",
+    "resetStyle": "शैली रीसेट करें",
+    "shareApp": "यह टूल साझा करें",
+    "shareCopied": "लिंक कॉपी किया गया।",
+    "shareFailed": "कॉपी नहीं हो सका।",
+    "shareNote": "केवल टूल लिंक साझा होता है, फ़ोटो नहीं।",
+    "helpPrivacy": "सारी प्रोसेसिंग ब्राउज़र Canvas में ऑफ़लाइन होती है। कुछ भी अपलोड नहीं होता और EXIF/GPS मेटाडेटा हट जाता है।",
+    "helpHow": "फ़ोटो ड्रैग, पेस्ट या क्लिक करें, वॉटरमार्क सेट करें और PNG/JPG या ZIP डाउनलोड करें।",
+    "helpShortcuts": "शॉर्टकट: Ctrl+S / ⌘S ऑफ़लाइन HTML, ? सहायता, Esc बंद करें।",
+    "moreApps": "TaiOne के अन्य ऐप ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप (नया टैब)",
+    "errorBanner": "कुछ गड़बड़ हो गई।",
+    "reload": "रीलोड करें",
+    "resetAndReload": "सेटिंग्स रीसेट करें",
+    "removePhoto": "फ़ोटो हटाएँ"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "title": "ওয়াটারমার্ক শিল্ড",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "privacyBadge": "১০০% অফলাইন · ফাইল ডিভাইস ছাড়ে না",
+    "dropTitle": "ছবি ছাড়ুন বা ফাইল নির্বাচন করুন",
+    "dropSub": "পরিচয়পত্র, পাসপোর্ট, চুক্তি · ব্যাচ · EXIF মোছা হয়",
+    "addPhotos": "ছবি যোগ করুন",
+    "takePhoto": "ছবি তুলুন",
+    "loadSample": "নমুনা",
+    "sampleTag": "নমুনা",
+    "queueLabel": "ছবি",
+    "clearAll": "সব মুছুন",
+    "undo": "পূর্বাবস্থায় ফেরান",
+    "clearedToast": "মুছে ফেলা হয়েছে। ফেরাতে পূর্বাবস্থায় চাপুন।",
+    "textLabel": "ওয়াটারমার্ক লেখা",
+    "textPlaceholder": "যেমন: কেবল ভাড়া চুক্তির জন্য",
+    "addDate": "+ তারিখ",
+    "presetsLabel": "টেমপ্লেট",
+    "presetLease": "কেবল ভাড়া চুক্তির জন্য। অন্য কাজে অবৈধ।",
+    "presetCard": "কেবল ক্রেডিট কার্ড আবেদনের জন্য",
+    "presetJob": "কেবল চাকরিতে যোগদানের জন্য",
+    "sizeLabel": "আকার",
+    "densityLabel": "ঘনত্ব",
+    "angleLabel": "কোণ",
+    "opacityLabel": "স্বচ্ছতা",
+    "colorLabel": "রঙ",
+    "customColor": "কাস্টম রঙ",
+    "formatLabel": "ফরম্যাট",
+    "downloadOne": "ছবি ডাউনলোড করুন",
+    "downloadBatch": "সব ZIP ডাউনলোড",
+    "downloadCurrent": "শুধু এটি রাখুন",
+    "processing": "রপ্তানি হচ্ছে…",
+    "exported": "সংরক্ষিত",
+    "invalidFile": "অসমর্থিত ফাইল বাদ দেওয়া হয়েছে।",
+    "exportError": "রপ্তানি হয়নি। JPG বা ছোট ছবি চেষ্টা করুন।",
+    "resetStyle": "স্টাইল রিসেট",
+    "shareApp": "টুলটি শেয়ার করুন",
+    "shareCopied": "লিংক কপি হয়েছে।",
+    "shareFailed": "কপি করা যায়নি।",
+    "shareNote": "শুধু টুলের লিংক শেয়ার হয়, ছবি নয়।",
+    "helpPrivacy": "সব প্রক্রিয়াকরণ ব্রাউজার Canvas-এ অফলাইনে হয়। কোনো ফাইল আপলোড হয় না ও EXIF/GPS মুছে যায়।",
+    "helpHow": "ছবি ড্র্যাগ, পেস্ট বা তুলে ওয়াটারমার্ক সাজান ও PNG/JPG বা ZIP ডাউনলোড করুন।",
+    "helpShortcuts": "শর্টকাট: Ctrl+S / ⌘S অফলাইন HTML, ? সহায়তা, Esc বন্ধ করুন।",
+    "moreApps": "TaiOne-এর অন্যান্য অ্যাপ ↗",
+    "moreAppsLabel": "TaiOne-এর অন্যান্য অ্যাপ (নতুন ট্যাব)",
+    "errorBanner": "সমস্যা হয়েছে।",
+    "reload": "রিলোড করুন",
+    "resetAndReload": "সেটিংস রিসেট",
+    "removePhoto": "ছবি সরান"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "title": "Perisai Tanda Air",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "privacyBadge": "100% offline · File tidak meninggalkan perangkat",
+    "dropTitle": "Seret foto atau pilih file",
+    "dropSub": "KTP, paspor, kontrak · Massal · EXIF dihapus",
+    "addPhotos": "Tambah foto",
+    "takePhoto": "Ambil foto",
+    "loadSample": "Contoh",
+    "sampleTag": "Contoh",
+    "queueLabel": "Foto",
+    "clearAll": "Hapus semua",
+    "undo": "Urungkan",
+    "clearedToast": "Dihapus. Ketuk Urungkan untuk mengembalikan.",
+    "textLabel": "Teks tanda air",
+    "textPlaceholder": "Mis.: Khusus perjanjian sewa",
+    "addDate": "+ Tanggal",
+    "presetsLabel": "Templat",
+    "presetLease": "Khusus untuk perjanjian sewa. Tidak berlaku untuk keperluan lain.",
+    "presetCard": "Khusus pengajuan kartu kredit",
+    "presetJob": "Khusus dokumen masuk kerja",
+    "sizeLabel": "Ukuran",
+    "densityLabel": "Kepadatan",
+    "angleLabel": "Sudut",
+    "opacityLabel": "Transparansi",
+    "colorLabel": "Warna",
+    "customColor": "Warna khusus",
+    "formatLabel": "Format",
+    "downloadOne": "Unduh gambar",
+    "downloadBatch": "Unduh semua (ZIP)",
+    "downloadCurrent": "Simpan ini saja",
+    "processing": "Mengekspor…",
+    "exported": "Tersimpan",
+    "invalidFile": "File tidak didukung dilewati.",
+    "exportError": "Gagal mengekspor. Coba JPG atau foto lebih kecil.",
+    "resetStyle": "Atur ulang gaya",
+    "shareApp": "Bagikan alat",
+    "shareCopied": "Tautan disalin.",
+    "shareFailed": "Gagal menyalin.",
+    "shareNote": "Hanya membagikan tautan alat, bukan foto Anda.",
+    "helpPrivacy": "Semua proses berjalan 100% offline lewat Canvas di browser. Tidak ada unggahan dan metadata EXIF/GPS dihapus otomatis.",
+    "helpHow": "Seret, tempel, atau foto dokumen Anda, atur tanda air, lalu unduh PNG/JPG atau ZIP.",
+    "helpShortcuts": "Pintasan: Ctrl+S / ⌘S simpan HTML offline, ? Bantuan, Esc tutup.",
+    "moreApps": "Aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Aplikasi lain dari TaiOne (tab baru)",
+    "errorBanner": "Terjadi kesalahan.",
+    "reload": "Muat ulang",
+    "resetAndReload": "Atur ulang",
+    "removePhoto": "Hapus foto"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "title": "Khiên đóng dấu ảnh",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "privacyBadge": "100% ngoại tuyến · Tệp không rời khỏi thiết bị",
+    "dropTitle": "Thả ảnh vào đây hoặc chọn tệp",
+    "dropSub": "CCCD, hộ chiếu, hợp đồng · Hàng loạt · Xóa EXIF",
+    "addPhotos": "Thêm ảnh",
+    "takePhoto": "Chụp ảnh",
+    "loadSample": "Ảnh mẫu",
+    "sampleTag": "Mẫu",
+    "queueLabel": "Ảnh",
+    "clearAll": "Xóa tất cả",
+    "undo": "Hoàn tác",
+    "clearedToast": "Đã xóa. Chạm Hoàn tác để khôi phục.",
+    "textLabel": "Chữ đóng dấu",
+    "textPlaceholder": "VD: Chỉ dùng cho hợp đồng thuê nhà",
+    "addDate": "+ Ngày",
+    "presetsLabel": "Mẫu nhanh",
+    "presetLease": "Chỉ dùng cho hợp đồng thuê nhà. Không giá trị cho mục đích khác.",
+    "presetCard": "Chỉ dùng để mở thẻ tín dụng",
+    "presetJob": "Chỉ dùng cho hồ sơ nhận việc",
+    "sizeLabel": "Cỡ chữ",
+    "densityLabel": "Mật độ",
+    "angleLabel": "Góc nghiêng",
+    "opacityLabel": "Độ mờ",
+    "colorLabel": "Màu sắc",
+    "customColor": "Màu tùy chọn",
+    "formatLabel": "Định dạng",
+    "downloadOne": "Tải ảnh xuống",
+    "downloadBatch": "Tải tất cả (ZIP)",
+    "downloadCurrent": "Chỉ lưu ảnh này",
+    "processing": "Đang xuất…",
+    "exported": "Đã lưu",
+    "invalidFile": "Đã bỏ qua tệp không hỗ trợ.",
+    "exportError": "Không xuất được. Hãy thử JPG hoặc ảnh nhỏ hơn.",
+    "resetStyle": "Đặt lại kiểu",
+    "shareApp": "Chia sẻ công cụ",
+    "shareCopied": "Đã sao chép liên kết.",
+    "shareFailed": "Không thể sao chép.",
+    "shareNote": "Chỉ chia sẻ liên kết công cụ, không kèm ảnh.",
+    "helpPrivacy": "Mọi xử lý đều chạy ngoại tuyến bằng Canvas ngay trên trình duyệt. Không tải ảnh lên và tự xóa dữ liệu EXIF/GPS.",
+    "helpHow": "Kéo thả, dán hoặc chụp ảnh, chỉnh dấu mờ rồi tải PNG/JPG hoặc ZIP.",
+    "helpShortcuts": "Phím tắt: Ctrl+S / ⌘S lưu HTML ngoại tuyến, ? Hướng dẫn, Esc đóng.",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsLabel": "Ứng dụng khác của TaiOne (thẻ mới)",
+    "errorBanner": "Đã xảy ra lỗi.",
+    "reload": "Tải lại",
+    "resetAndReload": "Đặt lại cài đặt",
+    "removePhoto": "Xóa ảnh"
+  },
+  "th": {
+    "name": "ไทย",
+    "title": "โล่ลายน้ำ",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "privacyBadge": "ออฟไลน์ 100% · ไฟล์ไม่ออกจากอุปกรณ์ของคุณ",
+    "dropTitle": "ลากรูปมาวางหรือเลือกไฟล์",
+    "dropSub": "บัตรประชาชน พาสปอร์ต สัญญา · หลายไฟล์ · ลบ EXIF",
+    "addPhotos": "เพิ่มรูป",
+    "takePhoto": "ถ่ายรูป",
+    "loadSample": "ตัวอย่าง",
+    "sampleTag": "ตัวอย่าง",
+    "queueLabel": "รูปภาพ",
+    "clearAll": "ล้างทั้งหมด",
+    "undo": "เลิกทำ",
+    "clearedToast": "ล้างแล้ว แตะเลิกทำเพื่อกู้คืน",
+    "textLabel": "ข้อความลายน้ำ",
+    "textPlaceholder": "เช่น ใช้สำหรับสัญญาเช่าเท่านั้น",
+    "addDate": "+ วันที่",
+    "presetsLabel": "เทมเพลต",
+    "presetLease": "ใช้สำหรับสัญญาเช่าเท่านั้น ใช้เพื่อการอื่นเป็นโมฆะ",
+    "presetCard": "ใช้สำหรับสมัครบัตรเครดิตเท่านั้น",
+    "presetJob": "ใช้สำหรับสมัครงานเท่านั้น",
+    "sizeLabel": "ขนาด",
+    "densityLabel": "ความหนาแน่น",
+    "angleLabel": "มุม",
+    "opacityLabel": "ความโปร่งใส",
+    "colorLabel": "สี",
+    "customColor": "สีกำหนดเอง",
+    "formatLabel": "รูปแบบ",
+    "downloadOne": "ดาวน์โหลดรูป",
+    "downloadBatch": "ดาวน์โหลดทั้งหมด (ZIP)",
+    "downloadCurrent": "บันทึกเฉพาะรูปนี้",
+    "processing": "กำลังส่งออก…",
+    "exported": "บันทึกแล้ว",
+    "invalidFile": "ข้ามไฟล์ที่ไม่รองรับ",
+    "exportError": "ส่งออกไม่สำเร็จ ลองใช้ JPG หรือรูปที่เล็กลง",
+    "resetStyle": "รีเซ็ตสไตล์",
+    "shareApp": "แชร์เครื่องมือนี้",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "คัดลอกไม่สำเร็จ",
+    "shareNote": "แชร์เฉพาะลิงก์เครื่องมือ ไม่รวมรูปของคุณ",
+    "helpPrivacy": "ประมวลผลออฟไลน์ 100% ด้วย Canvas ในเบราว์เซอร์ ไม่อัปโหลดไฟล์และลบ EXIF/GPS อัตโนมัติ",
+    "helpHow": "ลาก วาง หรือถ่ายรูป ปรับแต่งลายน้ำ แล้วดาวน์โหลดเป็น PNG/JPG หรือ ZIP",
+    "helpShortcuts": "คีย์ลัด: Ctrl+S / ⌘S บันทึก HTML ออฟไลน์, ? วิธีใช้, Esc ปิด",
+    "moreApps": "แอปอื่นของ TaiOne ↗",
+    "moreAppsLabel": "แอปอื่นของ TaiOne (แท็บใหม่)",
+    "errorBanner": "เกิดข้อผิดพลาด",
+    "reload": "โหลดใหม่",
+    "resetAndReload": "รีเซ็ตการตั้งค่า",
+    "removePhoto": "ลบรูป"
+  }
+};
+
+const messages = baseMessages;
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Minimal zero-dependency ZIP32 STORE builder for bundling watermarked images offline.
+// PNG/JPG files are already compressed, so STORE (method 0) is fast and lossless.
+const ZipStore = (() => {
+  const table = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+    table[i] = c >>> 0;
+  }
+
+  function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = table[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+  }
+
+  function dosTimeDate(date) {
+    const d = date instanceof Date ? date : new Date();
+    const time = ((d.getHours() & 0x1f) << 11) |
+      ((d.getMinutes() & 0x3f) << 5) |
+      ((Math.floor(d.getSeconds() / 2)) & 0x1f);
+    const year = Math.max(1980, d.getFullYear()) - 1980;
+    const day = ((year & 0x7f) << 9) |
+      (((d.getMonth() + 1) & 0x0f) << 5) |
+      (d.getDate() & 0x1f);
+    return { time, day };
+  }
+
+  function build(entries) {
+    const encoder = new TextEncoder();
+    const { time, day } = dosTimeDate(new Date());
+    const localChunks = [];
+    const centralChunks = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const data = entry.data instanceof Uint8Array ? entry.data : new Uint8Array(entry.data);
+      const crc = crc32(data);
+      const size = data.byteLength;
+
+      // Local file header (30 bytes + filename)
+      const local = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(local.buffer);
+      lv.setUint32(0, 0x04034b50, true);
+      lv.setUint16(4, 20, true);          // version needed
+      lv.setUint16(6, 0x0800, true);      // UTF-8 filename flag
+      lv.setUint16(8, 0, true);           // method: STORE
+      lv.setUint16(10, time, true);
+      lv.setUint16(12, day, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      local.set(nameBytes, 30);
+      localChunks.push(local, data);
+
+      // Central directory header (46 bytes + filename)
+      const central = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(central.buffer);
+      cv.setUint32(0, 0x02014b50, true);
+      cv.setUint16(4, 20, true);          // version made by
+      cv.setUint16(6, 20, true);          // version needed
+      cv.setUint16(8, 0x0800, true);      // UTF-8 flag
+      cv.setUint16(10, 0, true);          // method: STORE
+      cv.setUint16(12, time, true);
+      cv.setUint16(14, day, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      central.set(nameBytes, 46);
+      centralChunks.push(central);
+
+      offset += local.byteLength + size;
+    }
+
+    const centralSize = centralChunks.reduce((sum, c) => sum + c.byteLength, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054b50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localChunks, ...centralChunks, eocd], { type: 'application/zip' });
+  }
+
+  return { build, crc32 };
+})();
+
+if (typeof module !== 'undefined') module.exports = { ZipStore };
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const LANG_KEY = 'watermark-shield.language';
+  const SETTINGS_KEY = 'watermark-shield.settings';
+  const SHARE_URL = 'https://peterkuo.github.io/watermark-shield/';
+  const SCHEMA_VERSION = 1;
+  const MAX_EXPORT_DIM = 4096;
+  const MAX_PREVIEW_DIM = 1400;
+
+  const DEFAULTS = Object.freeze({
+    size: 42,
+    density: 3,
+    angle: -30,
+    opacity: 34,
+    color: '#1f2933',
+    format: 'png'
+  });
+
+  const DENSITY_FACTORS = {
+    1: { x: 1.85, y: 3.8 },
+    2: { x: 1.5, y: 3.0 },
+    3: { x: 1.25, y: 2.35 },
+    4: { x: 1.08, y: 1.85 },
+    5: { x: 0.96, y: 1.48 }
+  };
+
+  // Safe browser storage wrapper (never throws in private mode / quota errors)
+  function safeGet(key) {
+    try { return localStorage.getItem('archive:watermark-shield:v001:' + key); } catch { return null; }
+  }
+  function safeSet(key, value) {
+    try { localStorage.setItem('archive:watermark-shield:v001:' + key, value); } catch {}
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem('archive:watermark-shield:v001:' + key); } catch {}
+  }
+
+  function loadSettings() {
+    const raw = safeGet(SETTINGS_KEY);
+    if (!raw) return { ...DEFAULTS };
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || parsed.schemaVersion !== SCHEMA_VERSION) return { ...DEFAULTS };
+      return {
+        size: clamp(Number(parsed.size) || DEFAULTS.size, 18, 90),
+        density: clamp(Math.round(Number(parsed.density) || DEFAULTS.density), 1, 5),
+        angle: clamp(Number(parsed.angle) ?? DEFAULTS.angle, -60, 60),
+        opacity: clamp(Number(parsed.opacity) || DEFAULTS.opacity, 10, 85),
+        color: /^#[0-9a-f]{6}$/i.test(parsed.color) ? parsed.color.toLowerCase() : DEFAULTS.color,
+        format: parsed.format === 'jpg' ? 'jpg' : 'png'
+      };
+    } catch {
+      return { ...DEFAULTS };
+    }
+  }
+
+  function saveSettings() {
+    safeSet(SETTINGS_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, ...style }));
+  }
+
+  function clamp(n, min, max) {
+    if (!Number.isFinite(n)) return min;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  // Global error escape hatch
+  const errorBanner = el('errorBanner');
+  function showFatalError() {
+    if (errorBanner) errorBanner.hidden = false;
+  }
+  window.addEventListener('error', () => showFatalError());
+  window.addEventListener('unhandledrejection', event => {
+    const msg = String(event?.reason?.message || event?.reason || '');
+    if (/abort|cancel|permission|clipboard/i.test(msg)) return;
+    showFatalError();
+  });
+  el('reloadBtn').onclick = () => {
+    window.location.replace(window.location.href);
+  };
+  el('resetSettingsReload').onclick = () => {
+    safeRemove(SETTINGS_KEY);
+    safeRemove(LANG_KEY);
+    window.location.replace(window.location.href);
+  };
+
+  // Language setup
+  const languageSelect = el('language');
+  const dialog = document.querySelector('dialog');
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang')) ||
+    matchLanguage(safeGet(LANG_KEY));
+
+  el('version').textContent = RELEASE;
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+  function tDict() {
+    return messages[currentLang()] || messages.en;
+  }
+
+  // App state (never persisted: photos & custom watermark text)
+  const style = loadSettings();
+  let textEdited = false;
+  let activePresetKey = 'presetLease';
+  let items = [];       // { id, name, width, height, source, thumbUrl, isSample, close() }
+  let activeIndex = 0;
+  let nextId = 1;
+  let undoBuffer = null;
+  let undoTimer = null;
+  let toastTimer = null;
+  let exporting = false;
+  let renderPending = false;
+
+  const previewCanvas = el('previewCanvas');
+  const wmText = el('wmText');
+  const wmSize = el('wmSize');
+  const wmDensity = el('wmDensity');
+  const wmAngle = el('wmAngle');
+  const wmOpacity = el('wmOpacity');
+  const customColor = el('customColor');
+
+  window.hasActiveUserWork = () => items.some(item => !item.isSample);
+
+  function showToast(msg, withUndo = false) {
+    const toast = el('toast');
+    el('toastMsg').textContent = msg;
+    el('undoBtn').hidden = !withUndo;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    clearTimeout(undoTimer);
+    const delay = withUndo ? 5000 : 1900;
+    toastTimer = setTimeout(() => {
+      toast.hidden = true;
+      if (withUndo) discardUndoBuffer();
+    }, delay);
+  }
+
+  function discardUndoBuffer() {
+    if (!undoBuffer) return;
+    for (const item of undoBuffer.items) {
+      if (item.thumbUrl && item.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(item.thumbUrl);
+      if (typeof item.close === 'function') {
+        try { item.close(); } catch {}
+      }
+    }
+    undoBuffer = null;
+  }
+
+  function syncControlsFromState() {
+    wmSize.value = String(style.size);
+    wmDensity.value = String(style.density);
+    wmAngle.value = String(style.angle);
+    wmOpacity.value = String(style.opacity);
+    el('wmSizeOut').textContent = String(style.size);
+    el('wmDensityOut').textContent = String(style.density);
+    el('wmAngleOut').textContent = style.angle + '°';
+    el('wmOpacityOut').textContent = style.opacity + '%';
+    customColor.value = style.color;
+
+    for (const btn of document.querySelectorAll('.swatch')) {
+      const match = btn.dataset.color.toLowerCase() === style.color.toLowerCase();
+      btn.setAttribute('aria-checked', match ? 'true' : 'false');
+    }
+    for (const btn of document.querySelectorAll('.seg-btn')) {
+      const match = btn.dataset.format === style.format;
+      btn.setAttribute('aria-checked', match ? 'true' : 'false');
+    }
+    for (const chip of document.querySelectorAll('.preset-chip')) {
+      chip.classList.toggle('active', !textEdited && chip.dataset.preset === activePresetKey);
+    }
+  }
+
+  function updateDownloadButton() {
+    const t = tDict();
+    const label = el('downloadBtnLabel');
+    const saveOne = el('downloadCurrentBtn');
+    if (exporting) {
+      label.textContent = t.processing;
+      el('downloadBtn').disabled = true;
+      saveOne.disabled = true;
+      return;
+    }
+    el('downloadBtn').disabled = items.length === 0;
+    saveOne.disabled = items.length === 0;
+    if (items.length > 1) {
+      label.textContent = t.downloadBatch + ' (' + items.length + ')';
+      saveOne.hidden = false;
+    } else {
+      label.textContent = t.downloadOne;
+      saveOne.hidden = true;
+    }
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.title;
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = choice || 'auto';
+
+    for (const id of ['language', 'help', 'close']) {
+      const node = el(id);
+      if (node) node.setAttribute('aria-label', t[id]);
+    }
+    const more = el('moreApps');
+    if (more && t.moreAppsLabel) more.setAttribute('aria-label', t.moreAppsLabel);
+    if (customColor && t.customColor) customColor.setAttribute('aria-label', t.customColor);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key] !== undefined) node.textContent = t[key];
+    }
+    for (const node of document.querySelectorAll('[data-placeholder]')) {
+      const key = node.dataset.placeholder;
+      if (t[key] !== undefined) node.setAttribute('placeholder', t[key]);
+    }
+
+    if (!textEdited && activePresetKey && t[activePresetKey]) {
+      wmText.value = t[activePresetKey];
+    }
+
+    // Regenerate sample card if present so sample text matches UI language
+    const sampleIdx = items.findIndex(item => item.isSample);
+    if (sampleIdx >= 0) {
+      const old = items[sampleIdx];
+      const fresh = createSampleItem(code);
+      if (old.thumbUrl && old.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(old.thumbUrl);
+      items[sampleIdx] = fresh;
+    }
+
+    renderQueue();
+    updateDownloadButton();
+    syncControlsFromState();
+    scheduleRender();
+  }
+
+  languageSelect.onchange = () => {
+    choice = matchLanguage(languageSelect.value);
+    if (choice) safeSet(LANG_KEY, choice);
+    else safeRemove(LANG_KEY);
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      try { history.replaceState(null, '', url); } catch {}
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => {
+    if (!choice) translate();
+  });
+
+  // Help dialog & shortcuts
+  el('help').onclick = () => dialog.showModal();
+  document.addEventListener('keydown', event => {
+    if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+    const tag = (event.target?.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select' || event.target?.isContentEditable) return;
+    if (event.key === '?' || (event.shiftKey && event.key === '/')) {
+      event.preventDefault();
+      if (dialog.open) dialog.close();
+      else dialog.showModal();
+    }
+  });
+
+  // Share tool link only (R053: personal instant utility -> inside Help)
+  el('shareApp').onclick = async () => {
+    const t = tDict();
+    const shareData = { title: t.title, text: t.privacyBadge, url: SHARE_URL };
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData);
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(SHARE_URL);
+        showToast(t.shareCopied);
+        return;
+      }
+    } catch {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = SHARE_URL;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+
+  // Synthetic demo ID card (clearly fictional sample, zero PII)
+  function createSampleItem(lang) {
+    const w = 1200;
+    const h = 760;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+
+    // Warm ivory security background gradient
+    const bg = ctx.createLinearGradient(0, 0, w, h);
+    bg.addColorStop(0, '#f3f7f5');
+    bg.addColorStop(0.55, '#e7efeb');
+    bg.addColorStop(1, '#dce7e2');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle guilloché security waves
+    ctx.save();
+    ctx.strokeStyle = 'rgba(34, 74, 66, 0.08)';
+    ctx.lineWidth = 1.6;
+    for (let i = 0; i < 18; i++) {
+      ctx.beginPath();
+      const yBase = 110 + i * 36;
+      for (let x = 0; x <= w; x += 24) {
+        const y = yBase + Math.sin(x * 0.011 + i * 0.5) * 14;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Header band
+    ctx.fillStyle = '#224a42';
+    ctx.fillRect(0, 0, w, 120);
+
+    // Outer subtle card border
+    ctx.strokeStyle = 'rgba(34, 74, 66, 0.25)';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(3, 3, w - 6, h - 6);
+
+    const isZh = lang === 'zh-TW' || lang === 'zh-CN';
+    const isCN = lang === 'zh-CN';
+    ctx.fillStyle = '#f4f2ec';
+    ctx.font = '700 40px system-ui, -apple-system, "Noto Sans TC", sans-serif';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(
+      isCN ? '示例证件 · SAMPLE ID CARD' : isZh ? '範例證件 · SAMPLE ID CARD' : 'SAMPLE ID CARD · DEMO ONLY',
+      54,
+      62
+    );
+
+    // Portrait placeholder box
+    ctx.fillStyle = '#cfe0da';
+    roundRect(ctx, 64, 185, 290, 365, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#9bbab0';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Stylized silhouette head + shoulders
+    ctx.fillStyle = '#7ba195';
+    ctx.beginPath();
+    ctx.arc(209, 310, 62, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(209, 495, 112, Math.PI, Math.PI * 2);
+    ctx.fill();
+
+    // Text fields (fictional placeholder data)
+    const rows = isZh
+      ? [
+          [isCN ? '姓名 / NAME' : '姓名 / NAME', isCN ? '王小明  WANG, XIAO-MING' : '王小明  WANG, XIAO-MING'],
+          [isCN ? '证件编号 / ID NO.' : '證件編號 / ID NO.', 'SAMPLE-0000-0000'],
+          [isCN ? '出生日期 / DOB' : '出生日期 / DOB', '1990 / 01 / 01'],
+          [isCN ? '发证日期 / ISSUED' : '發證日期 / ISSUED', '2026 / 01 / 01']
+        ]
+      : [
+          ['HOLDER NAME', 'ALEX SAMPLE'],
+          ['DOCUMENT NO.', 'SAMPLE-0000-0000'],
+          ['DATE OF BIRTH', '1990 / 01 / 01'],
+          ['ISSUED ON', '2026 / 01 / 01']
+        ];
+
+    let y = 215;
+    for (const [k, v] of rows) {
+      ctx.fillStyle = '#4c5752';
+      ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(k, 415, y);
+      ctx.fillStyle = '#1d2623';
+      ctx.font = '700 36px system-ui, -apple-system, "Noto Sans TC", sans-serif';
+      ctx.fillText(v, 415, y + 42);
+      ctx.fillStyle = 'rgba(34, 74, 66, 0.14)';
+      ctx.fillRect(415, y + 72, 700, 2);
+      y += 108;
+    }
+
+    // Bottom disclaimer strip
+    ctx.fillStyle = 'rgba(34, 74, 66, 0.08)';
+    ctx.fillRect(0, h - 92, w, 92);
+    ctx.fillStyle = '#335249';
+    ctx.font = '600 25px system-ui, -apple-system, "Noto Sans TC", sans-serif';
+    ctx.fillText(
+      isCN
+        ? '仅作水印效果实时预览 · 非真实证件信息 · 上传后自动替换'
+        : isZh
+          ? '僅供浮水印效果即時預覽・非真實證件・上傳照片後自動替換'
+          : 'Synthetic demo card for watermark preview only — replaced when you add a photo',
+      54,
+      h - 46
+    );
+
+    // Chip icon decoration
+    ctx.fillStyle = '#d4c89b';
+    roundRect(ctx, 1020, 32, 112, 56, 10);
+    ctx.fill();
+    ctx.strokeStyle = '#9c8f5e';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    return {
+      id: nextId++,
+      name: 'sample-id.png',
+      width: w,
+      height: h,
+      source: canvas,
+      thumbUrl: canvas.toDataURL('image/jpeg', 0.72),
+      isSample: true,
+      close() {}
+    };
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // Core Watermark Canvas Renderer (shared identically between preview and export)
+  function drawWatermarked(ctx, source, width, height, opts, fillBackground) {
+    if (fillBackground) {
+      ctx.fillStyle = fillBackground;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      ctx.clearRect(0, 0, width, height);
+    }
+    ctx.drawImage(source, 0, 0, width, height);
+
+    const text = (opts.text || '').trim();
+    if (!text) return;
+
+    const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 4);
+    if (!lines.length) return;
+
+    const diag = Math.hypot(width, height);
+    const scale = diag / 1420; // Normalized against 1200x760 reference card
+    const fontSize = Math.max(10, Math.round(opts.size * scale));
+    const lineHeight = fontSize * 1.32;
+    const density = DENSITY_FACTORS[opts.density] || DENSITY_FACTORS[3];
+
+    ctx.save();
+    ctx.font = '600 ' + fontSize + 'px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+    ctx.fillStyle = opts.color;
+    ctx.globalAlpha = clamp(opts.opacity / 100, 0.05, 0.95);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    let maxLineWidth = 0;
+    for (const line of lines) {
+      maxLineWidth = Math.max(maxLineWidth, ctx.measureText(line).width);
+    }
+    const blockHeight = lines.length * lineHeight;
+    const stepX = Math.max(fontSize * 3.5, maxLineWidth * density.x + fontSize * 1.4);
+    const stepY = Math.max(fontSize * 2.2, blockHeight * density.y + fontSize * 1.1);
+
+    // Rotate around image center so diagonal grid covers every corner completely
+    ctx.translate(width / 2, height / 2);
+    ctx.rotate((opts.angle * Math.PI) / 180);
+
+    const half = diag * 0.72;
+    let row = 0;
+    for (let y = -half; y <= half + stepY; y += stepY) {
+      const xOffset = (row % 2) * (stepX * 0.5);
+      for (let x = -half - stepX; x <= half + stepX; x += stepX) {
+        const startY = y - ((lines.length - 1) * lineHeight) / 2;
+        for (let i = 0; i < lines.length; i++) {
+          ctx.fillText(lines[i], x + xOffset, startY + i * lineHeight);
+        }
+      }
+      row++;
+    }
+    ctx.restore();
+  }
+
+  function currentOpts() {
+    return {
+      text: wmText.value,
+      size: style.size,
+      density: style.density,
+      angle: style.angle,
+      opacity: style.opacity,
+      color: style.color
+    };
+  }
+
+  function scheduleRender() {
+    if (renderPending) return;
+    renderPending = true;
+    requestAnimationFrame(() => {
+      renderPending = false;
+      renderPreview();
+    });
+  }
+
+  function renderPreview() {
+    const active = items[activeIndex];
+    if (!active) return;
+
+    const scale = Math.min(1, MAX_PREVIEW_DIM / Math.max(active.width, active.height));
+    const pw = Math.max(1, Math.round(active.width * scale));
+    const ph = Math.max(1, Math.round(active.height * scale));
+    if (previewCanvas.width !== pw || previewCanvas.height !== ph) {
+      previewCanvas.width = pw;
+      previewCanvas.height = ph;
+    }
+    const ctx = previewCanvas.getContext('2d');
+    drawWatermarked(ctx, active.source, pw, ph, currentOpts(), style.format === 'jpg' ? '#ffffff' : null);
+
+    el('sampleBadge').hidden = !active.isSample;
+    el('dimBadge').textContent = active.width + ' × ' + active.height;
+  }
+
+  function renderQueue() {
+    const section = el('queueSection');
+    const strip = el('queueStrip');
+    const hasReal = items.some(item => !item.isSample);
+    section.hidden = !hasReal && items.length <= 1;
+    el('queueCount').textContent = String(items.length);
+    strip.replaceChildren();
+
+    const t = tDict();
+    items.forEach((item, index) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'thumb-item' + (index === activeIndex ? ' active' : '');
+      wrap.setAttribute('role', 'listitem');
+      wrap.tabIndex = 0;
+      wrap.setAttribute('aria-label', item.name);
+      wrap.onclick = () => {
+        activeIndex = index;
+        renderQueue();
+        scheduleRender();
+      };
+      wrap.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          wrap.onclick();
+        }
+      };
+
+      const img = document.createElement('img');
+      img.setAttribute('src', item.thumbUrl);
+      img.alt = '';
+      wrap.appendChild(img);
+
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.className = 'thumb-remove';
+      remove.textContent = '×';
+      remove.setAttribute('aria-label', t.removePhoto + ' ' + item.name);
+      remove.onclick = e => {
+        e.stopPropagation();
+        removeItem(index);
+      };
+      wrap.appendChild(remove);
+      strip.appendChild(wrap);
+    });
+  }
+
+  function removeItem(index) {
+    const [removed] = items.splice(index, 1);
+    if (removed) {
+      if (removed.thumbUrl && removed.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(removed.thumbUrl);
+      if (typeof removed.close === 'function') {
+        try { removed.close(); } catch {}
+      }
+    }
+    if (!items.length) {
+      items = [createSampleItem(currentLang())];
+      activeIndex = 0;
+    } else if (activeIndex >= items.length) {
+      activeIndex = items.length - 1;
+    }
+    renderQueue();
+    updateDownloadButton();
+    scheduleRender();
+  }
+
+  async function decodeImageFile(file) {
+    if (typeof createImageBitmap === 'function') {
+      try {
+        const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+        return {
+          source: bitmap,
+          width: bitmap.width,
+          height: bitmap.height,
+          close: () => bitmap.close()
+        };
+      } catch {
+        // Fallback below for older decoders or SVGs
+      }
+    }
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const elImg = new Image();
+        elImg.onload = () => resolve(elImg);
+        elImg.onerror = () => reject(Error('Image decode failed'));
+        elImg.setAttribute('src', url);
+      });
+      return {
+        source: img,
+        width: img.naturalWidth || img.width,
+        height: img.naturalHeight || img.height,
+        close: () => URL.revokeObjectURL(url)
+      };
+    } catch (err) {
+      URL.revokeObjectURL(url);
+      throw err;
+    }
+  }
+
+  function makeThumbUrl(source, w, h) {
+    const maxT = 160;
+    const s = Math.min(1, maxT / Math.max(w, h));
+    const tw = Math.max(1, Math.round(w * s));
+    const th = Math.max(1, Math.round(h * s));
+    const c = document.createElement('canvas');
+    c.width = tw;
+    c.height = th;
+    c.getContext('2d').drawImage(source, 0, 0, tw, th);
+    return c.toDataURL('image/jpeg', 0.7);
+  }
+
+  async function addFiles(fileList) {
+    const list = Array.from(fileList || []);
+    if (!list.length) return;
+    const t = tDict();
+    let skipped = 0;
+    const added = [];
+
+    for (const file of list) {
+      const looksImage = (file.type && file.type.startsWith('image/')) ||
+        /\.(?:jpe?g|png|webp|gif|bmp|avif|heic)$/i.test(file.name || '');
+      if (!looksImage) {
+        skipped++;
+        continue;
+      }
+      try {
+        const decoded = await decodeImageFile(file);
+        added.push({
+          id: nextId++,
+          name: file.name || ('photo-' + nextId + '.png'),
+          width: decoded.width,
+          height: decoded.height,
+          source: decoded.source,
+          thumbUrl: makeThumbUrl(decoded.source, decoded.width, decoded.height),
+          isSample: false,
+          close: decoded.close
+        });
+      } catch {
+        skipped++;
+      }
+    }
+
+    if (added.length) {
+      // Replace the synthetic demo card on first real upload so it never sneaks into a ZIP batch
+      const hadOnlySample = items.length > 0 && items.every(item => item.isSample);
+      if (hadOnlySample) {
+        items = added;
+        activeIndex = 0;
+      } else {
+        const firstNew = items.length;
+        items.push(...added);
+        activeIndex = firstNew;
+      }
+      discardUndoBuffer();
+      renderQueue();
+      updateDownloadButton();
+      scheduleRender();
+    }
+    if (skipped > 0) showToast(t.invalidFile);
+  }
+
+  // Export helpers
+  function safeBaseName(name) {
+    return (name || 'image')
+      .replace(/\.[^.]+$/, '')
+      .replace(/[^\p{L}\p{N}_-]+/gu, '-')
+      .replace(/^-+|-+$/g, '') || 'image';
+  }
+
+  async function renderToBlob(item, format) {
+    const scale = Math.min(1, MAX_EXPORT_DIM / Math.max(item.width, item.height));
+    const ew = Math.max(1, Math.round(item.width * scale));
+    const eh = Math.max(1, Math.round(item.height * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = ew;
+    canvas.height = eh;
+    const ctx = canvas.getContext('2d');
+    const isJpg = format === 'jpg';
+    drawWatermarked(ctx, item.source, ew, eh, currentOpts(), isJpg ? '#ffffff' : null);
+
+    const mime = isJpg ? 'image/jpeg' : 'image/png';
+    const quality = isJpg ? 0.92 : undefined;
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
+    canvas.width = 1;
+    canvas.height = 1;
+    if (!blob) throw Error('Canvas export returned null');
+    return blob;
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.setAttribute('href', url);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function downloadSingle(item) {
+    const t = tDict();
+    exporting = true;
+    updateDownloadButton();
+    try {
+      const ext = style.format === 'jpg' ? 'jpg' : 'png';
+      const blob = await renderToBlob(item, style.format);
+      triggerDownload(blob, safeBaseName(item.name) + '-watermarked.' + ext);
+      showToast(t.exported);
+    } catch {
+      showToast(t.exportError);
+    } finally {
+      exporting = false;
+      updateDownloadButton();
+    }
+  }
+
+  async function downloadAll() {
+    if (!items.length || exporting) return;
+    if (items.length === 1) return downloadSingle(items[0]);
+
+    const t = tDict();
+    exporting = true;
+    updateDownloadButton();
+    try {
+      const ext = style.format === 'jpg' ? 'jpg' : 'png';
+      const entries = [];
+      const seen = new Map();
+      for (const item of items) {
+        const blob = await renderToBlob(item, style.format);
+        const bytes = new Uint8Array(await blob.arrayBuffer());
+        let base = safeBaseName(item.name) + '-watermarked';
+        const n = seen.get(base) || 0;
+        seen.set(base, n + 1);
+        if (n > 0) base += '-' + (n + 1);
+        entries.push({ name: base + '.' + ext, data: bytes });
+      }
+      const zipBlob = ZipStore.build(entries);
+      triggerDownload(zipBlob, 'watermark-shield-batch.zip');
+      showToast(t.exported + ' (' + entries.length + ')');
+    } catch {
+      showToast(t.exportError);
+    } finally {
+      exporting = false;
+      updateDownloadButton();
+    }
+  }
+
+  // Wire import controls
+  el('addPhotosBtn').onclick = () => el('fileInput').click();
+  el('takePhotoBtn').onclick = () => el('cameraInput').click();
+  el('fileInput').onchange = e => {
+    addFiles(e.target.files);
+    e.target.value = '';
+  };
+  el('cameraInput').onchange = e => {
+    addFiles(e.target.files);
+    e.target.value = '';
+  };
+  el('sampleBtn').onclick = () => {
+    discardUndoBuffer();
+    for (const item of items) {
+      if (item.thumbUrl && item.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(item.thumbUrl);
+      if (typeof item.close === 'function') {
+        try { item.close(); } catch {}
+      }
+    }
+    items = [createSampleItem(currentLang())];
+    activeIndex = 0;
+    renderQueue();
+    updateDownloadButton();
+    scheduleRender();
+  };
+
+  el('clearAllBtn').onclick = () => {
+    if (!items.some(item => !item.isSample)) return;
+    discardUndoBuffer();
+    undoBuffer = { items: [...items], activeIndex };
+    items = [createSampleItem(currentLang())];
+    activeIndex = 0;
+    renderQueue();
+    updateDownloadButton();
+    scheduleRender();
+    showToast(tDict().clearedToast, true);
+  };
+
+  el('undoBtn').onclick = () => {
+    if (!undoBuffer) return;
+    items = undoBuffer.items;
+    activeIndex = clamp(undoBuffer.activeIndex, 0, Math.max(0, items.length - 1));
+    undoBuffer = null;
+    clearTimeout(toastTimer);
+    el('toast').hidden = true;
+    renderQueue();
+    updateDownloadButton();
+    scheduleRender();
+  };
+
+  // Drag & Drop
+  const dropZone = el('dropZone');
+  const dropOverlay = el('dropOverlay');
+  let dragDepth = 0;
+  for (const ev of ['dragenter', 'dragover']) {
+    dropZone.addEventListener(ev, e => {
+      e.preventDefault();
+      if (ev === 'dragenter') dragDepth++;
+      dropZone.classList.add('drag-over');
+      dropOverlay.hidden = false;
+    });
+  }
+  dropZone.addEventListener('dragleave', e => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (!dragDepth) {
+      dropZone.classList.remove('drag-over');
+      dropOverlay.hidden = true;
+    }
+  });
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dragDepth = 0;
+    dropZone.classList.remove('drag-over');
+    dropOverlay.hidden = true;
+    if (e.dataTransfer?.files?.length) addFiles(e.dataTransfer.files);
+  });
+
+  // Paste screenshot support (Ctrl+V / ⌘V)
+  document.addEventListener('paste', e => {
+    const files = [];
+    for (const item of e.clipboardData?.items || []) {
+      if (item.kind === 'file' && item.type.startsWith('image/')) {
+        const f = item.getAsFile();
+        if (f) files.push(f);
+      }
+    }
+    if (files.length) addFiles(files);
+  });
+
+  // Wire watermark controls
+  wmText.addEventListener('input', () => {
+    textEdited = true;
+    activePresetKey = '';
+    for (const chip of document.querySelectorAll('.preset-chip')) chip.classList.remove('active');
+    scheduleRender();
+  });
+
+  el('addDateBtn').onclick = () => {
+    const now = new Date();
+    const stamp = now.getFullYear() + '/' +
+      String(now.getMonth() + 1).padStart(2, '0') + '/' +
+      String(now.getDate()).padStart(2, '0');
+    const clean = wmText.value.replace(/\s*\d{4}\/\d{2}\/\d{2}\s*$/, '').trim();
+    wmText.value = clean ? clean + ' ' + stamp : stamp;
+    textEdited = true;
+    scheduleRender();
+  };
+
+  for (const chip of document.querySelectorAll('.preset-chip')) {
+    chip.onclick = () => {
+      const key = chip.dataset.preset;
+      const t = tDict();
+      if (!t[key]) return;
+      activePresetKey = key;
+      textEdited = false;
+      wmText.value = t[key];
+      syncControlsFromState();
+      scheduleRender();
+    };
+  }
+
+  wmSize.oninput = () => {
+    style.size = Number(wmSize.value);
+    el('wmSizeOut').textContent = String(style.size);
+    saveSettings();
+    scheduleRender();
+  };
+  wmDensity.oninput = () => {
+    style.density = Number(wmDensity.value);
+    el('wmDensityOut').textContent = String(style.density);
+    saveSettings();
+    scheduleRender();
+  };
+  wmAngle.oninput = () => {
+    style.angle = Number(wmAngle.value);
+    el('wmAngleOut').textContent = style.angle + '°';
+    saveSettings();
+    scheduleRender();
+  };
+  wmOpacity.oninput = () => {
+    style.opacity = Number(wmOpacity.value);
+    el('wmOpacityOut').textContent = style.opacity + '%';
+    saveSettings();
+    scheduleRender();
+  };
+
+  for (const btn of document.querySelectorAll('.swatch')) {
+    btn.onclick = () => {
+      style.color = btn.dataset.color.toLowerCase();
+      saveSettings();
+      syncControlsFromState();
+      scheduleRender();
+    };
+  }
+  customColor.oninput = () => {
+    style.color = customColor.value.toLowerCase();
+    saveSettings();
+    syncControlsFromState();
+    scheduleRender();
+  };
+
+  for (const btn of document.querySelectorAll('.seg-btn')) {
+    btn.onclick = () => {
+      style.format = btn.dataset.format === 'jpg' ? 'jpg' : 'png';
+      saveSettings();
+      syncControlsFromState();
+      scheduleRender();
+    };
+  }
+
+  el('resetStyleBtn').onclick = () => {
+    Object.assign(style, DEFAULTS);
+    activePresetKey = 'presetLease';
+    textEdited = false;
+    wmText.value = tDict().presetLease;
+    saveSettings();
+    syncControlsFromState();
+    scheduleRender();
+  };
+
+  el('downloadBtn').onclick = downloadAll;
+  el('downloadCurrentBtn').onclick = () => {
+    const active = items[activeIndex];
+    if (active) downloadSingle(active);
+  };
+
+  // Boot with sample card immediately usable
+  items = [createSampleItem(currentLang())];
+  translate();
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'watermark-shield-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
