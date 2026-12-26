@@ -15,7 +15,7 @@
     angle: -30,
     opacity: 34,
     color: '#1f2933',
-    format: 'png'
+    format: 'jpg'
   });
 
   const DENSITY_FACTORS = {
@@ -49,7 +49,7 @@
         angle: clamp(Number(parsed.angle) ?? DEFAULTS.angle, -60, 60),
         opacity: clamp(Number(parsed.opacity) || DEFAULTS.opacity, 10, 85),
         color: /^#[0-9a-f]{6}$/i.test(parsed.color) ? parsed.color.toLowerCase() : DEFAULTS.color,
-        format: parsed.format === 'jpg' ? 'jpg' : 'png'
+        format: parsed.format === 'png' ? 'png' : 'jpg'
       };
     } catch {
       return { ...DEFAULTS };
@@ -127,26 +127,41 @@
 
   window.hasActiveUserWork = () => items.some(item => !item.isSample);
 
+  function hideToast() {
+    const toast = el('toast');
+    if (typeof toast.hidePopover === 'function') {
+      try { toast.hidePopover(); } catch {}
+    }
+    toast.hidden = true;
+  }
+
   function showToast(msg, withUndo = false) {
     const toast = el('toast');
     el('toastMsg').textContent = msg;
     el('undoBtn').hidden = !withUndo;
     toast.hidden = false;
+    if (typeof toast.showPopover === 'function') {
+      try { toast.showPopover(); } catch {}
+    }
     clearTimeout(toastTimer);
     clearTimeout(undoTimer);
     const delay = withUndo ? 5000 : 1900;
     toastTimer = setTimeout(() => {
-      toast.hidden = true;
+      hideToast();
       if (withUndo) discardUndoBuffer();
     }, delay);
   }
 
   function discardUndoBuffer() {
     if (!undoBuffer) return;
-    for (const item of undoBuffer.items) {
-      if (item.thumbUrl && item.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(item.thumbUrl);
-      if (typeof item.close === 'function') {
-        try { item.close(); } catch {}
+    if (undoBuffer.type === 'items' && Array.isArray(undoBuffer.items)) {
+      const liveIds = new Set(items.map(i => i.id));
+      for (const item of undoBuffer.items) {
+        if (liveIds.has(item.id)) continue;
+        if (item.thumbUrl && item.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(item.thumbUrl);
+        if (typeof item.close === 'function') {
+          try { item.close(); } catch {}
+        }
       }
     }
     undoBuffer = null;
@@ -163,10 +178,13 @@
     el('wmOpacityOut').textContent = style.opacity + '%';
     customColor.value = style.color;
 
+    let matchedSwatch = false;
     for (const btn of document.querySelectorAll('.swatch')) {
       const match = btn.dataset.color.toLowerCase() === style.color.toLowerCase();
+      if (match) matchedSwatch = true;
       btn.setAttribute('aria-checked', match ? 'true' : 'false');
     }
+    customColor.classList.toggle('is-custom-active', !matchedSwatch);
     for (const btn of document.querySelectorAll('.seg-btn')) {
       const match = btn.dataset.format === style.format;
       btn.setAttribute('aria-checked', match ? 'true' : 'false');
@@ -448,6 +466,47 @@
     ctx.closePath();
   }
 
+  function hexLuminance(hex) {
+    const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '');
+    if (!m) return 0.2;
+    const r = parseInt(m[1], 16) / 255;
+    const g = parseInt(m[2], 16) / 255;
+    const b = parseInt(m[3], 16) / 255;
+    return 0.299 * r + 0.587 * g + 0.114 * b;
+  }
+
+  function wrapWatermarkLines(ctx, rawText, maxLineWidth) {
+    const paragraphs = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const result = [];
+    for (const para of paragraphs) {
+      if (ctx.measureText(para).width <= maxLineWidth) {
+        result.push(para);
+        if (result.length >= 4) break;
+        continue;
+      }
+      const hasSpaces = /\s/.test(para);
+      const tokens = hasSpaces ? para.split(/(\s+)/).filter(Boolean) : Array.from(para);
+      let current = '';
+      for (const token of tokens) {
+        const candidate = current ? current + token : token.trimStart();
+        if (!current) {
+          current = candidate;
+          continue;
+        }
+        if (ctx.measureText(candidate).width <= maxLineWidth) {
+          current = candidate;
+        } else {
+          result.push(current.trim());
+          if (result.length >= 4) break;
+          current = token.trimStart();
+        }
+      }
+      if (result.length < 4 && current.trim()) result.push(current.trim());
+      if (result.length >= 4) break;
+    }
+    return result.slice(0, 4);
+  }
+
   // Core Watermark Canvas Renderer (shared identically between preview and export)
   function drawWatermarked(ctx, source, width, height, opts, fillBackground) {
     if (fillBackground) {
@@ -461,9 +520,6 @@
     const text = (opts.text || '').trim();
     if (!text) return;
 
-    const lines = text.split(/\r?\n/).map(s => s.trim()).filter(Boolean).slice(0, 4);
-    if (!lines.length) return;
-
     const diag = Math.hypot(width, height);
     const scale = diag / 1420; // Normalized against 1200x760 reference card
     const fontSize = Math.max(10, Math.round(opts.size * scale));
@@ -472,7 +528,19 @@
 
     ctx.save();
     ctx.font = '600 ' + fontSize + 'px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif';
+
+    const maxWrapWidth = Math.max(fontSize * 9, diag * 0.48);
+    const lines = wrapWatermarkLines(ctx, text, maxWrapWidth);
+    if (!lines.length) {
+      ctx.restore();
+      return;
+    }
+
+    const isLightInk = hexLuminance(opts.color) > 0.62;
     ctx.fillStyle = opts.color;
+    ctx.strokeStyle = isLightInk ? 'rgba(20, 26, 24, 0.55)' : 'rgba(255, 255, 255, 0.55)';
+    ctx.lineWidth = Math.max(1, fontSize * 0.065);
+    ctx.lineJoin = 'round';
     ctx.globalAlpha = clamp(opts.opacity / 100, 0.05, 0.95);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -496,6 +564,7 @@
       for (let x = -half - stepX; x <= half + stepX; x += stepX) {
         const startY = y - ((lines.length - 1) * lineHeight) / 2;
         for (let i = 0; i < lines.length; i++) {
+          ctx.strokeText(lines[i], x + xOffset, startY + i * lineHeight);
           ctx.fillText(lines[i], x + xOffset, startY + i * lineHeight);
         }
       }
@@ -577,8 +646,12 @@
       const remove = document.createElement('button');
       remove.type = 'button';
       remove.className = 'thumb-remove';
-      remove.textContent = '×';
       remove.setAttribute('aria-label', t.removePhoto + ' ' + item.name);
+      const dot = document.createElement('span');
+      dot.className = 'thumb-remove-dot';
+      dot.setAttribute('aria-hidden', 'true');
+      dot.textContent = '×';
+      remove.appendChild(dot);
       remove.onclick = e => {
         e.stopPropagation();
         removeItem(index);
@@ -589,13 +662,10 @@
   }
 
   function removeItem(index) {
-    const [removed] = items.splice(index, 1);
-    if (removed) {
-      if (removed.thumbUrl && removed.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(removed.thumbUrl);
-      if (typeof removed.close === 'function') {
-        try { removed.close(); } catch {}
-      }
-    }
+    if (index < 0 || index >= items.length) return;
+    discardUndoBuffer();
+    undoBuffer = { type: 'items', items: [...items], activeIndex };
+    items.splice(index, 1);
     if (!items.length) {
       items = [createSampleItem(currentLang())];
       activeIndex = 0;
@@ -605,6 +675,7 @@
     renderQueue();
     updateDownloadButton();
     scheduleRender();
+    showToast(tDict().removedToast, true);
   }
 
   async function decodeImageFile(file) {
@@ -658,11 +729,13 @@
     if (!list.length) return;
     const t = tDict();
     let skipped = 0;
+    let skippedHeic = 0;
     const added = [];
 
     for (const file of list) {
+      const isHeic = /\.(?:heic|heif)$/i.test(file.name || '') || /heic|heif/i.test(file.type || '');
       const looksImage = (file.type && file.type.startsWith('image/')) ||
-        /\.(?:jpe?g|png|webp|gif|bmp|avif|heic)$/i.test(file.name || '');
+        /\.(?:jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
       if (!looksImage) {
         skipped++;
         continue;
@@ -680,7 +753,8 @@
           close: decoded.close
         });
       } catch {
-        skipped++;
+        if (isHeic) skippedHeic++;
+        else skipped++;
       }
     }
 
@@ -700,7 +774,8 @@
       updateDownloadButton();
       scheduleRender();
     }
-    if (skipped > 0) showToast(t.invalidFile);
+    if (skippedHeic > 0) showToast(t.heicUnsupported || t.invalidFile);
+    else if (skipped > 0) showToast(t.invalidFile);
   }
 
   // Export helpers
@@ -723,7 +798,7 @@
     drawWatermarked(ctx, item.source, ew, eh, currentOpts(), isJpg ? '#ffffff' : null);
 
     const mime = isJpg ? 'image/jpeg' : 'image/png';
-    const quality = isJpg ? 0.92 : undefined;
+    const quality = isJpg ? 0.9 : undefined;
     const blob = await new Promise(resolve => canvas.toBlob(resolve, mime, quality));
     canvas.width = 1;
     canvas.height = 1;
@@ -770,7 +845,9 @@
       const ext = style.format === 'jpg' ? 'jpg' : 'png';
       const entries = [];
       const seen = new Map();
-      for (const item of items) {
+      for (let idx = 0; idx < items.length; idx++) {
+        const item = items[idx];
+        el('downloadBtnLabel').textContent = t.processing + ' ' + (idx + 1) + '/' + items.length;
         const blob = await renderToBlob(item, style.format);
         const bytes = new Uint8Array(await blob.arrayBuffer());
         let base = safeBaseName(item.name) + '-watermarked';
@@ -801,25 +878,11 @@
     addFiles(e.target.files);
     e.target.value = '';
   };
-  el('sampleBtn').onclick = () => {
-    discardUndoBuffer();
-    for (const item of items) {
-      if (item.thumbUrl && item.thumbUrl.startsWith('blob:')) URL.revokeObjectURL(item.thumbUrl);
-      if (typeof item.close === 'function') {
-        try { item.close(); } catch {}
-      }
-    }
-    items = [createSampleItem(currentLang())];
-    activeIndex = 0;
-    renderQueue();
-    updateDownloadButton();
-    scheduleRender();
-  };
 
   el('clearAllBtn').onclick = () => {
     if (!items.some(item => !item.isSample)) return;
     discardUndoBuffer();
-    undoBuffer = { items: [...items], activeIndex };
+    undoBuffer = { type: 'items', items: [...items], activeIndex };
     items = [createSampleItem(currentLang())];
     activeIndex = 0;
     renderQueue();
@@ -830,11 +893,19 @@
 
   el('undoBtn').onclick = () => {
     if (!undoBuffer) return;
-    items = undoBuffer.items;
-    activeIndex = clamp(undoBuffer.activeIndex, 0, Math.max(0, items.length - 1));
+    const buf = undoBuffer;
     undoBuffer = null;
     clearTimeout(toastTimer);
-    el('toast').hidden = true;
+    hideToast();
+    if (buf.type === 'style') {
+      Object.assign(style, buf.style);
+      saveSettings();
+      syncControlsFromState();
+      scheduleRender();
+      return;
+    }
+    items = buf.items;
+    activeIndex = clamp(buf.activeIndex, 0, Math.max(0, items.length - 1));
     renderQueue();
     updateDownloadButton();
     scheduleRender();
@@ -962,13 +1033,13 @@
   }
 
   el('resetStyleBtn').onclick = () => {
+    discardUndoBuffer();
+    undoBuffer = { type: 'style', style: { ...style } };
     Object.assign(style, DEFAULTS);
-    activePresetKey = 'presetLease';
-    textEdited = false;
-    wmText.value = tDict().presetLease;
     saveSettings();
     syncControlsFromState();
     scheduleRender();
+    showToast(tDict().styleResetToast, true);
   };
 
   el('downloadBtn').onclick = downloadAll;

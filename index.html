@@ -41,7 +41,7 @@
       <div class="brand-group">
         <strong id="appTitle" data-text="title">Watermark Shield</strong>
         <span class="meta-line" dir="ltr">
-          <small id="version">v001</small>  <small class="author-tag">by TaiOne</small>
+          <small id="version">v003</small>  <small class="author-tag">by TaiOne</small>
         </span>
       </div>
       <div class="header-actions">
@@ -82,9 +82,8 @@
             <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
             <span data-text="takePhoto">Take photo</span>
           </button>
-          <button id="sampleBtn" type="button" class="btn-ghost" data-text="loadSample">Sample ID</button>
         </div>
-        <p class="drop-hint" data-text="dropSub">ID, passport, or contract · Single or batch · EXIF stripped</p>
+        <p class="drop-hint" data-text="dropSub">ID, passport, or contract · Single or batch · Location &amp; camera info stripped</p>
 
         <div id="queueSection" class="queue-section" hidden>
           <div class="queue-header">
@@ -164,10 +163,14 @@
             <div class="format-group">
               <span class="field-label" data-text="formatLabel">Format</span>
               <div class="segmented" role="radiogroup" aria-label="Format">
-                <button type="button" class="seg-btn" data-format="png" aria-checked="true" role="radio">PNG</button>
-                <button type="button" class="seg-btn" data-format="jpg" aria-checked="false" role="radio">JPG</button>
+                <button type="button" class="seg-btn" data-format="jpg" aria-checked="true" role="radio">JPG</button>
+                <button type="button" class="seg-btn" data-format="png" aria-checked="false" role="radio">PNG</button>
               </div>
             </div>
+          </div>
+
+          <div class="style-actions">
+            <button id="resetStyleBtn" type="button" class="link-btn" data-text="resetStyle">Reset style</button>
           </div>
 
           <div class="export-area">
@@ -177,7 +180,6 @@
             </button>
             <div class="export-secondary">
               <button id="downloadCurrentBtn" type="button" class="link-btn" data-text="downloadCurrent" hidden>Save this one</button>
-              <button id="resetStyleBtn" type="button" class="link-btn" data-text="resetStyle">Reset style</button>
             </div>
           </div>
         </div>
@@ -185,7 +187,7 @@
     </div>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" popover="manual" hidden>
     <span id="toastMsg"></span>
     <button id="undoBtn" type="button" class="toast-undo" data-text="undo" hidden>Undo</button>
   </div>

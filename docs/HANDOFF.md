@@ -1,7 +1,7 @@
 # watermark-shield 接手紀錄
 
 ## 目標與使用情境
-- **目標**：80/20 純淨離線證件照／護照／合約防盜浮水印神器（`v001 · Beta` 試作首發）。
+- **目標**：80/20 純淨離線證件照／護照／合約防盜浮水印神器（已於 `v002` 畢業移除 Beta，現為 `v003`）。
 - **主要裝置**：全裝置（行動裝置優先拍照匯入與單手調參數，桌面支援拖曳、貼上截圖 `Ctrl+V / ⌘V` 與批次處理）。
 - **核心流程**：開箱即顯示合成範例證件卡可即時調整範本／文字／字級／密度／角度／透明度／顏色 → 匯入單張或多張照片（自動替換範例卡）→ 一鍵下載高清 PNG／JPG（多張自動打包 ZIP32 STORE，免遭手機瀏覽器擋多檔下載）。
 
@@ -29,7 +29,7 @@
 - 2026-12-25：自 `webapp-kit` 最新範本建立（`new.mjs`），18 語系、`tools/directory-names.json`、R042 署名與說明頁底部公開清單連結、R053 分享鍵、GoatCounter、R037 `from=webApps` 皆已於 `v001` 首版到位。
 
 ## 預覽編號與 GitHub／Pages／清單狀態
-- **版本號**：`v001`（畫面顯示 `v001 · Beta`）
+- **版本號**：`v003`（`v002` 已畢業移除 Beta；`v003` 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕）
 - **GitHub 儲存庫**：`https://github.com/peterkuo/watermark-shield`（公開，`main`，首版程式提交 `2e45044`）
 - **GitHub Pages**：`https://peterkuo.github.io/watermark-shield/`（`main` 根目錄；部署 ID `8835706983`，`state: success`，直接對 GitHub Pages IP `185.199.108.153` 查核首頁／`version.js`／`offline.html`／`history/index.json` 皆 HTTP 200；本機 DNS 解析回 `202.39.62.156` 逾時屬環境網路路由現象，建議以手機或一般瀏覽器另行核對）
 - **CI Workflow 備註**：目前本機 `gh` token 權限為 `gist, read:org, repo`（不含 `workflow`），因此首次推送時未納入範本 `.github/workflows/verify.yml`；靜態與無頭 Chrome CDP 驗證已於本機全數通過，日後若欲啟用 Actions 可執行 `gh auth refresh -s workflow` 後補回。
@@ -44,13 +44,15 @@ node tools/preview.mjs
 ```
 
 ## 已測項目與結果、實機待測項目
-- **靜態與離線驗證**：`node --test tools/verify.mjs` **18/18 PASS**（含 18 語系、`directory-names.json`、離線單檔、歷史隔離、`sw.js` 快取隔離、GoatCounter 隱私隔離、安全區間距、`preview.mjs` 白名單）。
-- **語法與靜態快篩**：全部 `.js` 通過 `node --check`；無重複 `id`；無寫死根路徑；`ZipStore` ZIP32 binary 結構驗證通過（2 檔含中文檔名）。
-- **無頭 Chrome CDP 煙霧測試**：
-  - 桌面 `1280×800`：0 `console.error` / `pageerror` / HTTP≥400，0 水平溢位，範例卡非空白，範本／日期／滑桿／顏色／格式／批次上傳（2 張→ZIP）／全部清除＋復原／`localStorage` 不存自訂文字／阿拉伯文 RTL／`?` 說明頁分享按鈕全部通過。
-  - 手機 `390×844`：0 錯誤、0 水平溢位、主要按鍵 ≥44px、語言選單寬度 159px、無標籤遮擋證件角落。
-  - 離線單檔 `file://.../offline.html`：0 錯誤，正常渲染 `v001` 範例卡。
-- **視覺截圖覆核**：已檢視桌面與手機截圖，修正初版 `Betaby` 缺空格、浮動標籤遮擋證件角與 `#customColor` 外觀。
+- **`v003` 修繕摘要（2026-12-26，依 `docs/REVIEW.md`）**：
+  1. **手機所見即所得佈局**：`<= 860px` 將 `.stage-col` 改為 `display: contents` 讓 `#dropZone`（`.canvas-stage`）在整個工作區捲動期間 `position: sticky` 置頂、預覽高度壓縮至 `28svh`；`.preset-list` 改橫滑膠囊（`min-height: 44px`）；`<= 560px` `.sliders-grid` 維持 2×2 雙欄不折成 4 列，徹底消除捲動盲調。
+  2. **實戰交件與防盜升級**：`DEFAULTS.format` 改為 `'jpg'`（品質 `0.90`）防手機高畫素 PNG 暴肥被表單拒收；`drawWatermarked()` 新增長文字智慧自動斷行（支援中英斷詞）與自動反差微描邊（深字配微白邊、淺字配微黑邊）；批次打包顯示 `1/N` 進度；桌機匯入 `.heic/.heif` 失敗補專屬轉檔提示（18 語系）。
+  3. **減法、防誤觸與 R098/R099/R100**：移除冗餘 `#sampleBtn`、桌機隱藏無作用的 `#takePhotoBtn`；縮圖刪除鈕 `.thumb-remove` 擴增為 `44×44px` 透明點擊熱區並全線接上 5 秒 Toast Undo；`#resetStyleBtn` 移離匯出區、僅重設樣式不洗掉手寫文字且支援 5 秒 Undo；`#toast` 升級 `popover="manual"` Top Layer；收斂 `#customColor` 為低調無印樣式並加選取外框；`.drop-hint` 去工程師腔（18 語系同步）。
+- **自動化測試驗證（`v003`）**：
+  - `node tools/prepare-preview.mjs`：`Preview v003` 建置 `offline.html` 成功。
+  - `node --test tools/verify.mjs`：**18/18 PASS**。
+  - `stability-lint.mjs watermark-shield`：**0 error(s), 0 warn(s)**。
+  - `stability-smoke.mjs watermark-shield`：**5/5 gates PASS**。
 - **實機待測項目**：iPhone Safari 拍照匯入（含 HEIC 與 EXIF 旋轉）、主畫面獨立安裝與頂部安全區模糊檢查、Android Chrome 下載 ZIP 與開啟、實體軟鍵盤編輯浮水印文字時的捲動與遮擋。
 
 ## 已知限制與下一步

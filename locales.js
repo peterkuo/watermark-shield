@@ -34,7 +34,7 @@ const baseMessages = {
     "updateFailed": "Update failed. Try again when online.",
     "privacyBadge": "100% offline · Files never leave your device",
     "dropTitle": "Drop photos or choose files",
-    "dropSub": "ID, passport, or contract · Single or batch · EXIF stripped",
+    "dropSub": "ID, passport, or contract · Single or batch · Location & camera info stripped",
     "addPhotos": "Add photos",
     "takePhoto": "Take photo",
     "loadSample": "Sample ID",
@@ -77,7 +77,10 @@ const baseMessages = {
     "errorBanner": "Something went wrong.",
     "reload": "Reload",
     "resetAndReload": "Reset settings",
-    "removePhoto": "Remove photo"
+    "removePhoto": "Remove photo",
+    "removedToast": "Photo removed. Tap Undo to restore.",
+    "styleResetToast": "Style reset. Tap Undo to restore.",
+    "heicUnsupported": "This browser cannot decode HEIC photos. Convert to JPG/PNG first or open on iPhone/Mac Safari."
   },
   "zh-TW": {
     "feedback": "回報問題／建議／敲碗",
@@ -112,7 +115,7 @@ const baseMessages = {
     "updateFailed": "更新失敗，請確認連線後再試。",
     "privacyBadge": "100% 斷網離線 · 檔案絕不離開裝置",
     "dropTitle": "拖曳照片至此，或點擊選擇檔案",
-    "dropSub": "身分證、護照、合約 · 支援單張與批次 · 自動清除 EXIF",
+    "dropSub": "身分證、護照、合約 · 支援單張與批次 · 自動清除拍攝位置與相機資訊",
     "addPhotos": "選擇照片",
     "takePhoto": "拍照匯入",
     "loadSample": "載入範例",
@@ -155,7 +158,10 @@ const baseMessages = {
     "errorBanner": "發生未預期的錯誤。",
     "reload": "重新載入",
     "resetAndReload": "重設設定",
-    "removePhoto": "移除這張照片"
+    "removePhoto": "移除這張照片",
+    "removedToast": "已移除這張照片，點「復原」可還原。",
+    "styleResetToast": "已重設樣式，點「復原」可還原。",
+    "heicUnsupported": "目前瀏覽器不支援 HEIC 格式，請先轉為 JPG／PNG，或改用 iPhone／Mac Safari 開啟。"
   },
   "zh-CN": {
     "feedback": "反馈问题／建议／许愿",
@@ -190,7 +196,7 @@ const baseMessages = {
     "updateFailed": "更新失败，请检查网络后重试。",
     "privacyBadge": "100% 断网离线 · 文件绝不离开设备",
     "dropTitle": "拖拽照片到此处，或点击选择文件",
-    "dropSub": "身份证、护照、合同 · 支持单张与批量 · 自动清除 EXIF",
+    "dropSub": "身份证、护照、合同 · 支持单张与批量 · 自动清除拍摄位置与相机信息",
     "addPhotos": "选择照片",
     "takePhoto": "拍照导入",
     "loadSample": "加载示例",
@@ -233,7 +239,10 @@ const baseMessages = {
     "errorBanner": "发生意外错误。",
     "reload": "重新加载",
     "resetAndReload": "重置设置",
-    "removePhoto": "移除此照片"
+    "removePhoto": "移除此照片",
+    "removedToast": "已移除此照片，点击“撤销”可恢复。",
+    "styleResetToast": "已重置样式，点击“撤销”可恢复。",
+    "heicUnsupported": "当前浏览器不支持 HEIC 格式，请先转为 JPG／PNG，或使用 iPhone／Mac Safari 打开。"
   },
   "ja": {
     "feedback": "不具合報告・ご提案・リクエスト",
@@ -268,7 +277,7 @@ const baseMessages = {
     "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
     "privacyBadge": "100% オフライン · ファイルは端末から出ません",
     "dropTitle": "写真をドロップ、またはファイルを選択",
-    "dropSub": "身分証・パスポート・契約書 · 一括対応 · EXIF 自動削除",
+    "dropSub": "身分証・パスポート・契約書 · 単体/一括 · 位置情報とカメラ情報を自動削除",
     "addPhotos": "写真を選ぶ",
     "takePhoto": "撮影して追加",
     "loadSample": "サンプル",
@@ -311,7 +320,10 @@ const baseMessages = {
     "errorBanner": "問題が発生しました。",
     "reload": "再読み込み",
     "resetAndReload": "設定をリセット",
-    "removePhoto": "写真を削除"
+    "removePhoto": "写真を削除",
+    "removedToast": "写真を削除しました。「元に戻す」で復元できます。",
+    "styleResetToast": "スタイルをリセットしました。「元に戻す」で復元できます。",
+    "heicUnsupported": "このブラウザは HEIC に未対応です。JPG/PNG に変換するか Safari をご利用ください。"
   },
   "ko": {
     "feedback": "문제 신고 / 제안 / 새 앱 요청",
@@ -346,7 +358,7 @@ const baseMessages = {
     "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
     "privacyBadge": "100% 오프라인 · 파일은 기기 밖으로 나가지 않습니다",
     "dropTitle": "사진을 끌어놓거나 파일 선택",
-    "dropSub": "신분증·여권·계약서 · 일괄 처리 · EXIF 자동 제거",
+    "dropSub": "신분증·여권·계약서 · 단일/일괄 · 위치 및 카메라 정보 자동 제거",
     "addPhotos": "사진 선택",
     "takePhoto": "사진 촬영",
     "loadSample": "샘플 보기",
@@ -389,7 +401,10 @@ const baseMessages = {
     "errorBanner": "오류가 발생했습니다.",
     "reload": "새로고침",
     "resetAndReload": "설정 초기화",
-    "removePhoto": "사진 제거"
+    "removePhoto": "사진 제거",
+    "removedToast": "사진이 삭제되었습니다. 실행 취소를 눌러 복원하세요.",
+    "styleResetToast": "스타일이 초기화되었습니다. 실행 취소를 눌러 복원하세요.",
+    "heicUnsupported": "이 브라우저는 HEIC를 지원하지 않습니다. JPG/PNG로 변환하거나 Safari를 이용해 주세요."
   },
   "es": {
     "feedback": "Reportar problema / sugerencia / idea",
@@ -424,7 +439,7 @@ const baseMessages = {
     "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
     "privacyBadge": "100 % sin conexión · Los archivos nunca salen del dispositivo",
     "dropTitle": "Suelta fotos o elige archivos",
-    "dropSub": "DNI, pasaporte o contrato · Lotes · Elimina EXIF",
+    "dropSub": "ID, pasaporte o contrato · Individual o lote · Ubicación y datos de cámara eliminados",
     "addPhotos": "Añadir fotos",
     "takePhoto": "Tomar foto",
     "loadSample": "Ejemplo",
@@ -467,7 +482,10 @@ const baseMessages = {
     "errorBanner": "Algo salió mal.",
     "reload": "Recargar",
     "resetAndReload": "Restablecer ajustes",
-    "removePhoto": "Quitar foto"
+    "removePhoto": "Quitar foto",
+    "removedToast": "Foto eliminada. Pulsa Deshacer para restaurar.",
+    "styleResetToast": "Estilo restablecido. Pulsa Deshacer para restaurar.",
+    "heicUnsupported": "Este navegador no admite HEIC. Conviértelo a JPG/PNG o ábrelo en Safari."
   },
   "pt": {
     "feedback": "Relatar problema / sugestão / ideia",
@@ -502,7 +520,7 @@ const baseMessages = {
     "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
     "privacyBadge": "100% offline · Os arquivos nunca saem do dispositivo",
     "dropTitle": "Arraste fotos ou escolha arquivos",
-    "dropSub": "RG, passaporte ou contrato · Lote · Remove EXIF",
+    "dropSub": "RG, passaporte ou contrato · Individual ou lote · Localização e dados da câmera removidos",
     "addPhotos": "Adicionar fotos",
     "takePhoto": "Tirar foto",
     "loadSample": "Exemplo",
@@ -545,7 +563,10 @@ const baseMessages = {
     "errorBanner": "Algo deu errado.",
     "reload": "Recarregar",
     "resetAndReload": "Redefinir ajustes",
-    "removePhoto": "Remover foto"
+    "removePhoto": "Remover foto",
+    "removedToast": "Foto removida. Toque em Desfazer para restaurar.",
+    "styleResetToast": "Estilo redefinido. Toque em Desfazer para restaurar.",
+    "heicUnsupported": "Este navegador não suporta HEIC. Converta para JPG/PNG ou use o Safari."
   },
   "fr": {
     "feedback": "Signaler un bug / suggestion / idée",
@@ -580,7 +601,7 @@ const baseMessages = {
     "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
     "privacyBadge": "100 % hors ligne · Aucun fichier ne quitte l’appareil",
     "dropTitle": "Déposez des photos ou choisissez des fichiers",
-    "dropSub": "Pièce d’identité, passeport, contrat · Lots · EXIF supprimé",
+    "dropSub": "Pièce d’identité, passeport ou contrat · Simple ou lot · Position et infos appareil supprimées",
     "addPhotos": "Ajouter",
     "takePhoto": "Prendre une photo",
     "loadSample": "Exemple",
@@ -623,7 +644,10 @@ const baseMessages = {
     "errorBanner": "Une erreur est survenue.",
     "reload": "Recharger",
     "resetAndReload": "Réinitialiser",
-    "removePhoto": "Retirer la photo"
+    "removePhoto": "Retirer la photo",
+    "removedToast": "Photo supprimée. Appuyez sur Annuler pour restaurer.",
+    "styleResetToast": "Style réinitialisé. Appuyez sur Annuler pour restaurer.",
+    "heicUnsupported": "Ce navigateur ne prend pas en charge HEIC. Convertissez en JPG/PNG ou utilisez Safari."
   },
   "de": {
     "feedback": "Problem melden / Vorschlag / Wunsch",
@@ -658,7 +682,7 @@ const baseMessages = {
     "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
     "privacyBadge": "100 % offline · Dateien verlassen nie dein Gerät",
     "dropTitle": "Fotos hier ablegen oder Dateien wählen",
-    "dropSub": "Ausweis, Reisepass, Vertrag · Stapel · EXIF entfernt",
+    "dropSub": "Ausweis, Pass oder Vertrag · Einzeln oder Stapel · Standort- & Kameradaten entfernt",
     "addPhotos": "Fotos wählen",
     "takePhoto": "Foto aufnehmen",
     "loadSample": "Beispiel",
@@ -701,7 +725,10 @@ const baseMessages = {
     "errorBanner": "Etwas ist schiefgelaufen.",
     "reload": "Neu laden",
     "resetAndReload": "Zurücksetzen",
-    "removePhoto": "Foto entfernen"
+    "removePhoto": "Foto entfernen",
+    "removedToast": "Foto entfernt. Zum Wiederherstellen Rückgängig tippen.",
+    "styleResetToast": "Stil zurückgesetzt. Zum Wiederherstellen Rückgängig tippen.",
+    "heicUnsupported": "Dieser Browser unterstützt kein HEIC. Bitte in JPG/PNG umwandeln oder Safari nutzen."
   },
   "it": {
     "feedback": "Segnala problema / suggerimento / idea",
@@ -736,7 +763,7 @@ const baseMessages = {
     "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
     "privacyBadge": "100% offline · I file non lasciano il dispositivo",
     "dropTitle": "Trascina le foto o scegli i file",
-    "dropSub": "Documento, passaporto, contratto · Lotto · EXIF rimosso",
+    "dropSub": "Documento, passaporto o contratto · Singolo o lotto · Posizione e dati fotocamera rimossi",
     "addPhotos": "Aggiungi foto",
     "takePhoto": "Scatta foto",
     "loadSample": "Esempio",
@@ -779,7 +806,10 @@ const baseMessages = {
     "errorBanner": "Qualcosa è andato storto.",
     "reload": "Ricarica",
     "resetAndReload": "Reimposta",
-    "removePhoto": "Rimuovi foto"
+    "removePhoto": "Rimuovi foto",
+    "removedToast": "Foto rimossa. Tocca Annulla per ripristinare.",
+    "styleResetToast": "Stile ripristinato. Tocca Annulla per tornare indietro.",
+    "heicUnsupported": "Questo browser non supporta HEIC. Converti in JPG/PNG o usa Safari."
   },
   "ru": {
     "feedback": "Сообщить о проблеме / идея / пожелание",
@@ -814,7 +844,7 @@ const baseMessages = {
     "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
     "privacyBadge": "100% офлайн · Файлы не покидают устройство",
     "dropTitle": "Перетащите фото или выберите файлы",
-    "dropSub": "Паспорт, ID, договор · Пакетно · Удаление EXIF",
+    "dropSub": "Паспорт, ID или договор · По одному или пакетом · Геоданные и данные камеры удаляются",
     "addPhotos": "Добавить фото",
     "takePhoto": "Сделать фото",
     "loadSample": "Образец",
@@ -857,7 +887,10 @@ const baseMessages = {
     "errorBanner": "Произошла ошибка.",
     "reload": "Обновить",
     "resetAndReload": "Сбросить настройки",
-    "removePhoto": "Удалить фото"
+    "removePhoto": "Удалить фото",
+    "removedToast": "Фото удалено. Нажмите «Отменить» для возврата.",
+    "styleResetToast": "Стиль сброшен. Нажмите «Отменить» для возврата.",
+    "heicUnsupported": "Этот браузер не поддерживает HEIC. Конвертируйте в JPG/PNG или откройте в Safari."
   },
   "tr": {
     "feedback": "Sorun bildir / öneri / yeni uygulama isteği",
@@ -892,7 +925,7 @@ const baseMessages = {
     "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
     "privacyBadge": "%100 çevrimdışı · Dosyalar cihazınızdan çıkmaz",
     "dropTitle": "Fotoğraf bırakın veya dosya seçin",
-    "dropSub": "Kimlik, pasaport, sözleşme · Toplu · EXIF silinir",
+    "dropSub": "Kimlik, pasaport veya sözleşme · Tekli veya toplu · Konum ve kamera bilgisi silinir",
     "addPhotos": "Fotoğraf ekle",
     "takePhoto": "Fotoğraf çek",
     "loadSample": "Örnek",
@@ -935,7 +968,10 @@ const baseMessages = {
     "errorBanner": "Bir sorun oluştu.",
     "reload": "Yeniden yükle",
     "resetAndReload": "Ayarları sıfırla",
-    "removePhoto": "Fotoğrafı kaldır"
+    "removePhoto": "Fotoğrafı kaldır",
+    "removedToast": "Fotoğraf kaldırıldı. Geri almak için Geri Al’a dokunun.",
+    "styleResetToast": "Stil sıfırlandı. Geri almak için Geri Al’a dokunun.",
+    "heicUnsupported": "Bu tarayıcı HEIC desteklemiyor. JPG/PNG’ye dönüştürün veya Safari kullanın."
   },
   "ar": {
     "feedback": "الإبلاغ عن مشكلة / اقتراح / أمنية",
@@ -970,7 +1006,7 @@ const baseMessages = {
     "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
     "privacyBadge": "100% دون اتصال · لا تغادر الملفات جهازك",
     "dropTitle": "أسقط الصور أو اختر الملفات",
-    "dropSub": "هوية، جواز سفر، عقد · دُفعات · إزالة EXIF",
+    "dropSub": "هوية أو جواز سفر أو عقد · مفرد أو دفعة · إزالة الموقع وبيانات الكاميرا تلقائياً",
     "addPhotos": "إضافة صور",
     "takePhoto": "التقاط صورة",
     "loadSample": "مثال",
@@ -1013,7 +1049,10 @@ const baseMessages = {
     "errorBanner": "حدث خطأ ما.",
     "reload": "إعادة التحميل",
     "resetAndReload": "إعادة الضبط",
-    "removePhoto": "إزالة الصورة"
+    "removePhoto": "إزالة الصورة",
+    "removedToast": "تمت إزالة الصورة. اضغط تراجع للاستعادة.",
+    "styleResetToast": "تمت إعادة ضبط النمط. اضغط تراجع للاستعادة.",
+    "heicUnsupported": "هذا المتصفح لا يدعم صور HEIC. حوّلها إلى JPG/PNG أو استخدم Safari."
   },
   "hi": {
     "feedback": "समस्या रिपोर्ट / सुझाव / नए ऐप का अनुरोध",
@@ -1048,7 +1087,7 @@ const baseMessages = {
     "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
     "privacyBadge": "100% ऑफ़लाइन · फ़ाइलें डिवाइस से बाहर नहीं जातीं",
     "dropTitle": "फ़ोटो छोड़ें या फ़ाइलें चुनें",
-    "dropSub": "पहचान पत्र, पासपोर्ट, अनुबंध · बैच · EXIF हटाया जाता है",
+    "dropSub": "आईडी, पासपोर्ट या अनुबंध · सिंगल या बैच · लोकेशन और कैमरा जानकारी स्वतः हटती है",
     "addPhotos": "फ़ोटो जोड़ें",
     "takePhoto": "फ़ोटो लें",
     "loadSample": "उदाहरण",
@@ -1091,7 +1130,10 @@ const baseMessages = {
     "errorBanner": "कुछ गड़बड़ हो गई।",
     "reload": "रीलोड करें",
     "resetAndReload": "सेटिंग्स रीसेट करें",
-    "removePhoto": "फ़ोटो हटाएँ"
+    "removePhoto": "फ़ोटो हटाएँ",
+    "removedToast": "फ़ोटो हटाया गया। वापस लाने के लिए पूर्ववत करें दबाएँ।",
+    "styleResetToast": "स्टाइल रीसेट हुई। वापस लाने के लिए पूर्ववत करें दबाएँ।",
+    "heicUnsupported": "यह ब्राउज़र HEIC समर्थित नहीं करता। कृपया JPG/PNG में बदलें या Safari उपयोग करें।"
   },
   "bn": {
     "feedback": "সমস্যা জানান / পরামর্শ / নতুন অ্যাপের অনুরোধ",
@@ -1126,7 +1168,7 @@ const baseMessages = {
     "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
     "privacyBadge": "১০০% অফলাইন · ফাইল ডিভাইস ছাড়ে না",
     "dropTitle": "ছবি ছাড়ুন বা ফাইল নির্বাচন করুন",
-    "dropSub": "পরিচয়পত্র, পাসপোর্ট, চুক্তি · ব্যাচ · EXIF মোছা হয়",
+    "dropSub": "আইডি, পাসপোর্ট বা চুক্তি · একক বা ব্যাচ · লোকেশন ও ক্যামেরার তথ্য স্বয়ংক্রিয়ভাবে মুছে যায়",
     "addPhotos": "ছবি যোগ করুন",
     "takePhoto": "ছবি তুলুন",
     "loadSample": "নমুনা",
@@ -1169,7 +1211,10 @@ const baseMessages = {
     "errorBanner": "সমস্যা হয়েছে।",
     "reload": "রিলোড করুন",
     "resetAndReload": "সেটিংস রিসেট",
-    "removePhoto": "ছবি সরান"
+    "removePhoto": "ছবি সরান",
+    "removedToast": "ছবি সরানো হয়েছে। ফিরিয়ে আনতে পূর্বাবস্থায় ফিরুন ট্যাপ করুন।",
+    "styleResetToast": "স্টাইল রিসেট হয়েছে। ফিরিয়ে আনতে পূর্বাবস্থায় ফিরুন ট্যাপ করুন।",
+    "heicUnsupported": "এই ব্রাউজার HEIC সমর্থন করে না। JPG/PNG তে রূপান্তর করুন বা Safari ব্যবহার করুন।"
   },
   "id": {
     "feedback": "Laporkan masalah / saran / ide aplikasi",
@@ -1204,7 +1249,7 @@ const baseMessages = {
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
     "privacyBadge": "100% offline · File tidak meninggalkan perangkat",
     "dropTitle": "Seret foto atau pilih file",
-    "dropSub": "KTP, paspor, kontrak · Massal · EXIF dihapus",
+    "dropSub": "KTP, paspor, atau kontrak · Tunggal atau massal · Info lokasi & kamera dihapus otomatis",
     "addPhotos": "Tambah foto",
     "takePhoto": "Ambil foto",
     "loadSample": "Contoh",
@@ -1247,7 +1292,10 @@ const baseMessages = {
     "errorBanner": "Terjadi kesalahan.",
     "reload": "Muat ulang",
     "resetAndReload": "Atur ulang",
-    "removePhoto": "Hapus foto"
+    "removePhoto": "Hapus foto",
+    "removedToast": "Foto dihapus. Ketuk Urungkan untuk memulihkan.",
+    "styleResetToast": "Gaya diatur ulang. Ketuk Urungkan untuk memulihkan.",
+    "heicUnsupported": "Browser ini tidak mendukung HEIC. Ubah ke JPG/PNG dulu atau buka di Safari."
   },
   "vi": {
     "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
@@ -1282,7 +1330,7 @@ const baseMessages = {
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "privacyBadge": "100% ngoại tuyến · Tệp không rời khỏi thiết bị",
     "dropTitle": "Thả ảnh vào đây hoặc chọn tệp",
-    "dropSub": "CCCD, hộ chiếu, hợp đồng · Hàng loạt · Xóa EXIF",
+    "dropSub": "CCCD, hộ chiếu hoặc hợp đồng · Đơn lẻ hoặc hàng loạt · Tự xóa vị trí & thông tin máy ảnh",
     "addPhotos": "Thêm ảnh",
     "takePhoto": "Chụp ảnh",
     "loadSample": "Ảnh mẫu",
@@ -1325,7 +1373,10 @@ const baseMessages = {
     "errorBanner": "Đã xảy ra lỗi.",
     "reload": "Tải lại",
     "resetAndReload": "Đặt lại cài đặt",
-    "removePhoto": "Xóa ảnh"
+    "removePhoto": "Xóa ảnh",
+    "removedToast": "Đã xóa ảnh. Chạm Hoàn tác để khôi phục.",
+    "styleResetToast": "Đã đặt lại kiểu. Chạm Hoàn tác để khôi phục.",
+    "heicUnsupported": "Trình duyệt này không hỗ trợ HEIC. Hãy chuyển sang JPG/PNG hoặc mở bằng Safari."
   },
   "th": {
     "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
@@ -1360,7 +1411,7 @@ const baseMessages = {
     "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
     "privacyBadge": "ออฟไลน์ 100% · ไฟล์ไม่ออกจากอุปกรณ์ของคุณ",
     "dropTitle": "ลากรูปมาวางหรือเลือกไฟล์",
-    "dropSub": "บัตรประชาชน พาสปอร์ต สัญญา · หลายไฟล์ · ลบ EXIF",
+    "dropSub": "บัตรประชาชน พาสปอร์ต หรือสัญญา · เดี่ยวหรือชุด · ลบพิกัดและข้อมูลกล้องอัตโนมัติ",
     "addPhotos": "เพิ่มรูป",
     "takePhoto": "ถ่ายรูป",
     "loadSample": "ตัวอย่าง",
@@ -1403,7 +1454,10 @@ const baseMessages = {
     "errorBanner": "เกิดข้อผิดพลาด",
     "reload": "โหลดใหม่",
     "resetAndReload": "รีเซ็ตการตั้งค่า",
-    "removePhoto": "ลบรูป"
+    "removePhoto": "ลบรูป",
+    "removedToast": "ลบรูปแล้ว แตะเลิกทำเพื่อกู้คืน",
+    "styleResetToast": "รีเซ็ตสไตล์แล้ว แตะเลิกทำเพื่อกู้คืน",
+    "heicUnsupported": "เบราว์เซอร์นี้ไม่รองรับ HEIC โปรดแปลงเป็น JPG/PNG หรือเปิดด้วย Safari"
   }
 };
 

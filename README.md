@@ -3,7 +3,7 @@
 **Live site:** [https://peterkuo.github.io/watermark-shield/](https://peterkuo.github.io/watermark-shield/)
 **Directory:** [TaiOne Web Apps](https://peterkuo.github.io/webApps/)
 
-A calm, 100% offline ID photo, passport, and contract anti-theft watermark tool for phones, tablets, and desktops (`v001 · Beta`). All image decoding, tiled diagonal watermarking, and PNG/JPG/ZIP export run locally inside your browser using HTML5 Canvas — **your files never leave your device**.
+A calm, 100% offline ID photo, passport, and contract anti-theft watermark tool for phones, tablets, and desktops. All image decoding, tiled diagonal watermarking, and JPG/PNG/ZIP export run locally inside your browser using HTML5 Canvas — **your files never leave your device**.
 
 ## Features
 
