@@ -42,6 +42,7 @@
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
   margin: 0;
@@ -715,6 +716,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
   .workspace {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
     gap: 10px;
   }
   .stage-col {
@@ -981,7 +983,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 'use strict';
