@@ -194,18 +194,32 @@
     }
   }
 
+  function hasWatermark(text) {
+    return /[^\s\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\u2800]/u.test(text);
+  }
+
+  function checkWatermark(focus = false) {
+    const valid = hasWatermark(wmText.value);
+    const hint = el('wmTextError');
+    hint.hidden = valid;
+    wmText.setAttribute('aria-invalid', String(!valid));
+    if (!valid && focus) wmText.focus();
+    return valid;
+  }
+
   function updateDownloadButton() {
     const t = tDict();
     const label = el('downloadBtnLabel');
     const saveOne = el('downloadCurrentBtn');
+    const valid = checkWatermark();
     if (exporting) {
       label.textContent = t.processing;
       el('downloadBtn').disabled = true;
       saveOne.disabled = true;
       return;
     }
-    el('downloadBtn').disabled = items.length === 0;
-    saveOne.disabled = items.length === 0;
+    el('downloadBtn').disabled = items.length === 0 || !valid;
+    saveOne.disabled = items.length === 0 || !valid;
     if (items.length > 1) {
       label.textContent = t.downloadBatch + ' (' + items.length + ')';
       saveOne.hidden = false;
@@ -476,7 +490,7 @@
   }
 
   function wrapWatermarkLines(ctx, rawText, maxLineWidth) {
-    const paragraphs = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const paragraphs = rawText.split(/\r?\n/).map(s => s.trim()).filter(hasWatermark);
     const result = [];
     for (const para of paragraphs) {
       if (ctx.measureText(para).width <= maxLineWidth) {
@@ -496,12 +510,12 @@
         if (ctx.measureText(candidate).width <= maxLineWidth) {
           current = candidate;
         } else {
-          result.push(current.trim());
+          if (hasWatermark(current)) result.push(current.trim());
           if (result.length >= 4) break;
           current = token.trimStart();
         }
       }
-      if (result.length < 4 && current.trim()) result.push(current.trim());
+      if (result.length < 4 && hasWatermark(current)) result.push(current.trim());
       if (result.length >= 4) break;
     }
     return result.slice(0, 4);
@@ -518,7 +532,7 @@
     ctx.drawImage(source, 0, 0, width, height);
 
     const text = (opts.text || '').trim();
-    if (!text) return;
+    if (!hasWatermark(text)) return false;
 
     const diag = Math.hypot(width, height);
     const scale = diag / 1420; // Normalized against 1200x760 reference card
@@ -571,6 +585,7 @@
       row++;
     }
     ctx.restore();
+    return true;
   }
 
   function currentOpts() {
@@ -786,7 +801,7 @@
       .replace(/^-+|-+$/g, '') || 'image';
   }
 
-  async function renderToBlob(item, format) {
+  async function renderToBlob(item, format, opts) {
     const scale = Math.min(1, MAX_EXPORT_DIM / Math.max(item.width, item.height));
     const ew = Math.max(1, Math.round(item.width * scale));
     const eh = Math.max(1, Math.round(item.height * scale));
@@ -795,7 +810,9 @@
     canvas.height = eh;
     const ctx = canvas.getContext('2d');
     const isJpg = format === 'jpg';
-    drawWatermarked(ctx, item.source, ew, eh, currentOpts(), isJpg ? '#ffffff' : null);
+    if (!drawWatermarked(ctx, item.source, ew, eh, opts, isJpg ? '#ffffff' : null)) {
+      throw Error('Missing watermark');
+    }
 
     const mime = isJpg ? 'image/jpeg' : 'image/png';
     const quality = isJpg ? 0.9 : undefined;
@@ -818,12 +835,14 @@
   }
 
   async function downloadSingle(item) {
+    if (exporting || !checkWatermark(true)) return;
     const t = tDict();
     exporting = true;
     updateDownloadButton();
     try {
       const ext = style.format === 'jpg' ? 'jpg' : 'png';
-      const blob = await renderToBlob(item, style.format);
+      const opts = currentOpts();
+      const blob = await renderToBlob(item, ext, opts);
       triggerDownload(blob, safeBaseName(item.name) + '-watermarked.' + ext);
       showToast(t.exported);
     } catch {
@@ -835,7 +854,7 @@
   }
 
   async function downloadAll() {
-    if (!items.length || exporting) return;
+    if (!items.length || exporting || !checkWatermark(true)) return;
     if (items.length === 1) return downloadSingle(items[0]);
 
     const t = tDict();
@@ -843,12 +862,13 @@
     updateDownloadButton();
     try {
       const ext = style.format === 'jpg' ? 'jpg' : 'png';
+      const opts = currentOpts();
       const entries = [];
       const seen = new Map();
       for (let idx = 0; idx < items.length; idx++) {
         const item = items[idx];
         el('downloadBtnLabel').textContent = t.processing + ' ' + (idx + 1) + '/' + items.length;
-        const blob = await renderToBlob(item, style.format);
+        const blob = await renderToBlob(item, ext, opts);
         const bytes = new Uint8Array(await blob.arrayBuffer());
         let base = safeBaseName(item.name) + '-watermarked';
         const n = seen.get(base) || 0;
@@ -953,6 +973,7 @@
 
   // Wire watermark controls
   wmText.addEventListener('input', () => {
+    updateDownloadButton();
     textEdited = true;
     activePresetKey = '';
     for (const chip of document.querySelectorAll('.preset-chip')) chip.classList.remove('active');
@@ -966,6 +987,7 @@
       String(now.getDate()).padStart(2, '0');
     const clean = wmText.value.replace(/\s*\d{4}\/\d{2}\/\d{2}\s*$/, '').trim();
     wmText.value = clean ? clean + ' ' + stamp : stamp;
+    updateDownloadButton();
     textEdited = true;
     scheduleRender();
   };
@@ -978,6 +1000,7 @@
       activePresetKey = key;
       textEdited = false;
       wmText.value = t[key];
+      updateDownloadButton();
       syncControlsFromState();
       scheduleRender();
     };

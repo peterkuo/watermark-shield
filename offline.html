@@ -844,7 +844,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
               <label for="wmText" data-text="textLabel">Watermark text</label>
               <button id="addDateBtn" type="button" class="chip-mini" data-text="addDate">+ Date</button>
             </div>
-            <textarea id="wmText" rows="2" maxlength="160" data-placeholder="textPlaceholder" placeholder="e.g. For lease agreement only"></textarea>
+            <textarea id="wmText" aria-describedby="wmTextError" required rows="2" maxlength="160" data-placeholder="textPlaceholder" placeholder="e.g. For lease agreement only"></textarea>
+            <p id="wmTextError" role="alert" data-text="textRequired" hidden>Enter a watermark before downloading.</p>
           </div>
 
           <div class="field">
@@ -983,7 +984,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v004';
+const RELEASE = 'v005';
 </script>
 <script>
 'use strict';
@@ -1032,6 +1033,7 @@ const baseMessages = {
     "undo": "Undo",
     "clearedToast": "Cleared. Tap Undo to restore.",
     "textLabel": "Watermark text",
+    "textRequired": "Enter a watermark before downloading.",
     "textPlaceholder": "e.g. For lease agreement only",
     "addDate": "+ Date",
     "presetsLabel": "Quick presets",
@@ -1113,6 +1115,7 @@ const baseMessages = {
     "undo": "復原",
     "clearedToast": "已清除，點「復原」可還原。",
     "textLabel": "浮水印文字",
+    "textRequired": "請先輸入浮水印用途，再下載圖片。",
     "textPlaceholder": "例如：僅供租屋簽約使用，他用無效",
     "addDate": "+ 今日日期",
     "presetsLabel": "常用範本",
@@ -1194,6 +1197,7 @@ const baseMessages = {
     "undo": "撤销",
     "clearedToast": "已清除，点击“撤销”可恢复。",
     "textLabel": "水印文字",
+    "textRequired": "请先输入水印用途，再下载图片。",
     "textPlaceholder": "例如：仅供租房签约使用，他用无效",
     "addDate": "+ 今日日期",
     "presetsLabel": "常用模板",
@@ -1275,6 +1279,7 @@ const baseMessages = {
     "undo": "元に戻す",
     "clearedToast": "消去しました。「元に戻す」で復元できます。",
     "textLabel": "透かしテキスト",
+    "textRequired": "透かしの文字を入力してからダウンロードしてください。",
     "textPlaceholder": "例：賃貸契約専用・目的外使用禁止",
     "addDate": "+ 日付",
     "presetsLabel": "テンプレート",
@@ -1356,6 +1361,7 @@ const baseMessages = {
     "undo": "실행 취소",
     "clearedToast": "삭제되었습니다. 실행 취소로 복원할 수 있습니다.",
     "textLabel": "워터마크 문구",
+    "textRequired": "워터마크 문구를 입력한 다음 다운로드하세요.",
     "textPlaceholder": "예: 임대차 계약용, 타 용도 사용 금지",
     "addDate": "+ 날짜",
     "presetsLabel": "자주 쓰는 템플릿",
@@ -1437,6 +1443,7 @@ const baseMessages = {
     "undo": "Deshacer",
     "clearedToast": "Borrado. Pulsa Deshacer para restaurar.",
     "textLabel": "Texto de marca de agua",
+    "textRequired": "Escribe el texto de la marca de agua antes de descargar.",
     "textPlaceholder": "Ej.: Solo para contrato de alquiler",
     "addDate": "+ Fecha",
     "presetsLabel": "Plantillas",
@@ -1518,6 +1525,7 @@ const baseMessages = {
     "undo": "Desfazer",
     "clearedToast": "Limpo. Toque em Desfazer para restaurar.",
     "textLabel": "Texto da marca d’água",
+    "textRequired": "Insira o texto da marca-d’água antes de baixar.",
     "textPlaceholder": "Ex.: Apenas para contrato de aluguel",
     "addDate": "+ Data",
     "presetsLabel": "Modelos",
@@ -1599,6 +1607,7 @@ const baseMessages = {
     "undo": "Annuler",
     "clearedToast": "Effacé. Appuyez sur Annuler pour restaurer.",
     "textLabel": "Texte du filigrane",
+    "textRequired": "Saisissez le texte du filigrane avant de télécharger.",
     "textPlaceholder": "Ex. : Bail locatif uniquement",
     "addDate": "+ Date",
     "presetsLabel": "Modèles",
@@ -1680,6 +1689,7 @@ const baseMessages = {
     "undo": "Rückgängig",
     "clearedToast": "Gelöscht. Zum Wiederherstellen Rückgängig tippen.",
     "textLabel": "Wasserzeichen-Text",
+    "textRequired": "Gib vor dem Download einen Wasserzeichentext ein.",
     "textPlaceholder": "z. B. Nur für Mietvertrag",
     "addDate": "+ Datum",
     "presetsLabel": "Vorlagen",
@@ -1761,6 +1771,7 @@ const baseMessages = {
     "undo": "Annulla",
     "clearedToast": "Cancellato. Tocca Annulla per ripristinare.",
     "textLabel": "Testo filigrana",
+    "textRequired": "Inserisci il testo della filigrana prima di scaricare.",
     "textPlaceholder": "Es.: Solo per contratto di affitto",
     "addDate": "+ Data",
     "presetsLabel": "Modelli",
@@ -1842,6 +1853,7 @@ const baseMessages = {
     "undo": "Отменить",
     "clearedToast": "Очищено. Нажмите «Отменить» для возврата.",
     "textLabel": "Текст водяного знака",
+    "textRequired": "Перед скачиванием введите текст водяного знака.",
     "textPlaceholder": "Например: Только для договора аренды",
     "addDate": "+ Дата",
     "presetsLabel": "Шаблоны",
@@ -1923,6 +1935,7 @@ const baseMessages = {
     "undo": "Geri al",
     "clearedToast": "Temizlendi. Geri almak için dokunun.",
     "textLabel": "Filigran metni",
+    "textRequired": "İndirmeden önce filigran metnini girin.",
     "textPlaceholder": "Örn: Yalnızca kira sözleşmesi için",
     "addDate": "+ Tarih",
     "presetsLabel": "Şablonlar",
@@ -2004,6 +2017,7 @@ const baseMessages = {
     "undo": "تراجع",
     "clearedToast": "تم المسح. اضغط تراجع للاستعادة.",
     "textLabel": "نص العلامة المائية",
+    "textRequired": "أدخل نص العلامة المائية قبل التنزيل.",
     "textPlaceholder": "مثال: لعقد الإيجار فقط",
     "addDate": "+ التاريخ",
     "presetsLabel": "قوالب سريعة",
@@ -2085,6 +2099,7 @@ const baseMessages = {
     "undo": "पूर्ववत करें",
     "clearedToast": "हटाया गया। वापस लाने के लिए पूर्ववत दबाएँ।",
     "textLabel": "वॉटरमार्क टेक्स्ट",
+    "textRequired": "डाउनलोड करने से पहले वॉटरमार्क का टेक्स्ट लिखें।",
     "textPlaceholder": "उदा.: केवल किराया अनुबंध के लिए",
     "addDate": "+ तारीख़",
     "presetsLabel": "टेम्पलेट",
@@ -2166,6 +2181,7 @@ const baseMessages = {
     "undo": "পূর্বাবস্থায় ফেরান",
     "clearedToast": "মুছে ফেলা হয়েছে। ফেরাতে পূর্বাবস্থায় চাপুন।",
     "textLabel": "ওয়াটারমার্ক লেখা",
+    "textRequired": "ডাউনলোড করার আগে জলছাপের লেখা লিখুন।",
     "textPlaceholder": "যেমন: কেবল ভাড়া চুক্তির জন্য",
     "addDate": "+ তারিখ",
     "presetsLabel": "টেমপ্লেট",
@@ -2247,6 +2263,7 @@ const baseMessages = {
     "undo": "Urungkan",
     "clearedToast": "Dihapus. Ketuk Urungkan untuk mengembalikan.",
     "textLabel": "Teks tanda air",
+    "textRequired": "Masukkan teks tanda air sebelum mengunduh.",
     "textPlaceholder": "Mis.: Khusus perjanjian sewa",
     "addDate": "+ Tanggal",
     "presetsLabel": "Templat",
@@ -2328,6 +2345,7 @@ const baseMessages = {
     "undo": "Hoàn tác",
     "clearedToast": "Đã xóa. Chạm Hoàn tác để khôi phục.",
     "textLabel": "Chữ đóng dấu",
+    "textRequired": "Nhập nội dung hình mờ trước khi tải xuống.",
     "textPlaceholder": "VD: Chỉ dùng cho hợp đồng thuê nhà",
     "addDate": "+ Ngày",
     "presetsLabel": "Mẫu nhanh",
@@ -2409,6 +2427,7 @@ const baseMessages = {
     "undo": "เลิกทำ",
     "clearedToast": "ล้างแล้ว แตะเลิกทำเพื่อกู้คืน",
     "textLabel": "ข้อความลายน้ำ",
+    "textRequired": "กรุณาป้อนข้อความลายน้ำก่อนดาวน์โหลด",
     "textPlaceholder": "เช่น ใช้สำหรับสัญญาเช่าเท่านั้น",
     "addDate": "+ วันที่",
     "presetsLabel": "เทมเพลต",
@@ -2775,18 +2794,32 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
     }
   }
 
+  function hasWatermark(text) {
+    return /[^\s\p{Default_Ignorable_Code_Point}\p{Cc}\p{Cf}\u2800]/u.test(text);
+  }
+
+  function checkWatermark(focus = false) {
+    const valid = hasWatermark(wmText.value);
+    const hint = el('wmTextError');
+    hint.hidden = valid;
+    wmText.setAttribute('aria-invalid', String(!valid));
+    if (!valid && focus) wmText.focus();
+    return valid;
+  }
+
   function updateDownloadButton() {
     const t = tDict();
     const label = el('downloadBtnLabel');
     const saveOne = el('downloadCurrentBtn');
+    const valid = checkWatermark();
     if (exporting) {
       label.textContent = t.processing;
       el('downloadBtn').disabled = true;
       saveOne.disabled = true;
       return;
     }
-    el('downloadBtn').disabled = items.length === 0;
-    saveOne.disabled = items.length === 0;
+    el('downloadBtn').disabled = items.length === 0 || !valid;
+    saveOne.disabled = items.length === 0 || !valid;
     if (items.length > 1) {
       label.textContent = t.downloadBatch + ' (' + items.length + ')';
       saveOne.hidden = false;
@@ -3057,7 +3090,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
   }
 
   function wrapWatermarkLines(ctx, rawText, maxLineWidth) {
-    const paragraphs = rawText.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    const paragraphs = rawText.split(/\r?\n/).map(s => s.trim()).filter(hasWatermark);
     const result = [];
     for (const para of paragraphs) {
       if (ctx.measureText(para).width <= maxLineWidth) {
@@ -3077,12 +3110,12 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
         if (ctx.measureText(candidate).width <= maxLineWidth) {
           current = candidate;
         } else {
-          result.push(current.trim());
+          if (hasWatermark(current)) result.push(current.trim());
           if (result.length >= 4) break;
           current = token.trimStart();
         }
       }
-      if (result.length < 4 && current.trim()) result.push(current.trim());
+      if (result.length < 4 && hasWatermark(current)) result.push(current.trim());
       if (result.length >= 4) break;
     }
     return result.slice(0, 4);
@@ -3099,7 +3132,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
     ctx.drawImage(source, 0, 0, width, height);
 
     const text = (opts.text || '').trim();
-    if (!text) return;
+    if (!hasWatermark(text)) return false;
 
     const diag = Math.hypot(width, height);
     const scale = diag / 1420; // Normalized against 1200x760 reference card
@@ -3152,6 +3185,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
       row++;
     }
     ctx.restore();
+    return true;
   }
 
   function currentOpts() {
@@ -3367,7 +3401,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
       .replace(/^-+|-+$/g, '') || 'image';
   }
 
-  async function renderToBlob(item, format) {
+  async function renderToBlob(item, format, opts) {
     const scale = Math.min(1, MAX_EXPORT_DIM / Math.max(item.width, item.height));
     const ew = Math.max(1, Math.round(item.width * scale));
     const eh = Math.max(1, Math.round(item.height * scale));
@@ -3376,7 +3410,9 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
     canvas.height = eh;
     const ctx = canvas.getContext('2d');
     const isJpg = format === 'jpg';
-    drawWatermarked(ctx, item.source, ew, eh, currentOpts(), isJpg ? '#ffffff' : null);
+    if (!drawWatermarked(ctx, item.source, ew, eh, opts, isJpg ? '#ffffff' : null)) {
+      throw Error('Missing watermark');
+    }
 
     const mime = isJpg ? 'image/jpeg' : 'image/png';
     const quality = isJpg ? 0.9 : undefined;
@@ -3399,12 +3435,14 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
   }
 
   async function downloadSingle(item) {
+    if (exporting || !checkWatermark(true)) return;
     const t = tDict();
     exporting = true;
     updateDownloadButton();
     try {
       const ext = style.format === 'jpg' ? 'jpg' : 'png';
-      const blob = await renderToBlob(item, style.format);
+      const opts = currentOpts();
+      const blob = await renderToBlob(item, ext, opts);
       triggerDownload(blob, safeBaseName(item.name) + '-watermarked.' + ext);
       showToast(t.exported);
     } catch {
@@ -3416,7 +3454,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
   }
 
   async function downloadAll() {
-    if (!items.length || exporting) return;
+    if (!items.length || exporting || !checkWatermark(true)) return;
     if (items.length === 1) return downloadSingle(items[0]);
 
     const t = tDict();
@@ -3424,12 +3462,13 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
     updateDownloadButton();
     try {
       const ext = style.format === 'jpg' ? 'jpg' : 'png';
+      const opts = currentOpts();
       const entries = [];
       const seen = new Map();
       for (let idx = 0; idx < items.length; idx++) {
         const item = items[idx];
         el('downloadBtnLabel').textContent = t.processing + ' ' + (idx + 1) + '/' + items.length;
-        const blob = await renderToBlob(item, style.format);
+        const blob = await renderToBlob(item, ext, opts);
         const bytes = new Uint8Array(await blob.arrayBuffer());
         let base = safeBaseName(item.name) + '-watermarked';
         const n = seen.get(base) || 0;
@@ -3534,6 +3573,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
 
   // Wire watermark controls
   wmText.addEventListener('input', () => {
+    updateDownloadButton();
     textEdited = true;
     activePresetKey = '';
     for (const chip of document.querySelectorAll('.preset-chip')) chip.classList.remove('active');
@@ -3547,6 +3587,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
       String(now.getDate()).padStart(2, '0');
     const clean = wmText.value.replace(/\s*\d{4}\/\d{2}\/\d{2}\s*$/, '').trim();
     wmText.value = clean ? clean + ' ' + stamp : stamp;
+    updateDownloadButton();
     textEdited = true;
     scheduleRender();
   };
@@ -3559,6 +3600,7 @@ if (typeof module !== 'undefined') module.exports = { ZipStore };
       activePresetKey = key;
       textEdited = false;
       wmText.value = t[key];
+      updateDownloadButton();
       syncControlsFromState();
       scheduleRender();
     };

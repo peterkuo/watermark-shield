@@ -67,7 +67,14 @@ async function runBrowserSmoke() {
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const url = `http://127.0.0.1:${port}/`;
-  const browser = await playwright.chromium.launch();
+  const browser = await playwright.chromium.launch(process.platform === 'win32' ? { channel: 'chrome' } : {});
+  const deny = { behavior: 'deny' };
+  await (await browser.newBrowserCDPSession()).send('Browser.setDownloadBehavior', deny);
+  async function newPage(viewport) {
+    const page = await browser.newPage({ viewport, acceptDownloads: false });
+    await (await page.context().newCDPSession(page)).send('Page.setDownloadBehavior', deny);
+    return page;
+  }
   const failures = [];
   const viewports = [
     { name: 'desktop', width: 1280, height: 800 },
@@ -76,7 +83,7 @@ async function runBrowserSmoke() {
 
   try {
     for (const vp of viewports) {
-      const page = await browser.newPage({ viewport: { width: vp.width, height: vp.height } });
+      const page = await newPage({ width: vp.width, height: vp.height });
       page.on('console', msg => { if (msg.type() === 'error') failures.push(`[${vp.name}] console.error: ${msg.text()}`); });
       page.on('pageerror', err => failures.push(`[${vp.name}] pageerror: ${err.message}`));
       page.on('response', res => { if (res.status() >= 400) failures.push(`[${vp.name}] HTTP ${res.status()}: ${res.url()}`); });
@@ -85,6 +92,14 @@ async function runBrowserSmoke() {
       if (overflow) failures.push(`[${vp.name}] horizontal overflow detected`);
       await page.close();
     }
+    const offline = await newPage({ width: 390, height: 844 });
+    offline.on('pageerror', err => failures.push('[offline] ' + err.message));
+    await offline.goto(new URL('../offline.html', import.meta.url).href);
+    await offline.fill('#wmText', '　');
+    if (!await offline.isDisabled('#downloadBtn')) failures.push('[offline] blank watermark');
+    await offline.fill('#wmText', 'Test');
+    if (await offline.isDisabled('#downloadBtn')) failures.push('[offline] recovery');
+    await offline.close();
   } finally {
     await browser.close();
     server.close();
@@ -94,7 +109,7 @@ async function runBrowserSmoke() {
     console.error(`FAIL smoke (${failures.length} issues):\n` + failures.join('\n'));
     process.exit(1);
   }
-  console.log('PASS smoke: desktop(1280x800) + mobile(390x844), 0 console/pageerror, 0 HTTP>=400, 0 overflow');
+  console.log('PASS smoke: desktop(1280x800) + mobile(390x844), 0 console/pageerror, 0 HTTP>=400, 0 overflow, offline blank/recovery');
 }
 
 const urlFlag = process.argv.indexOf('--url');

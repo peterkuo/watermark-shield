@@ -101,7 +101,8 @@
               <label for="wmText" data-text="textLabel">Watermark text</label>
               <button id="addDateBtn" type="button" class="chip-mini" data-text="addDate">+ Date</button>
             </div>
-            <textarea id="wmText" rows="2" maxlength="160" data-placeholder="textPlaceholder" placeholder="e.g. For lease agreement only"></textarea>
+            <textarea id="wmText" aria-describedby="wmTextError" required rows="2" maxlength="160" data-placeholder="textPlaceholder" placeholder="e.g. For lease agreement only"></textarea>
+            <p id="wmTextError" role="alert" data-text="textRequired" hidden>Enter a watermark before downloading.</p>
           </div>
 
           <div class="field">
